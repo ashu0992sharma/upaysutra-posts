@@ -9,7 +9,7 @@ the source of truth for *how*.
 tool? Ask it to write the decision as one log line (date · what · why) and add it
 here (Cowork can edit this file directly), or paste it into Claude Code.
 
-Last updated: 2026-11-22
+Last updated: 2026-12-06
 
 ---
 
@@ -96,9 +96,9 @@ CTA instead.
 
 **Reels**
 - Built from the day's post: one slide per spoken line, with a Hindi voiceover by
-  ElevenLabs, voice "Shivank S" (calm male).
+  ElevenLabs, voice "Shivank S" (calm male), model Eleven v3.
 - Order: hook → meaning → timing → (Panchang days: 3 rashis) → upay → follow CTA.
-- Ordinary reels run 19–28 s. Panchang reels with rashis run ~60 s.
+- Ordinary reels run ~15–23 s. Panchang reels with rashis run ~45 s (v3 reads ~20% faster than v2).
 - Words the voice mispronounces go in `settings.yaml` → `reels.pronounce`.
 
 **App links**
@@ -139,8 +139,8 @@ CTA instead.
 - Claude Sonnet: captions, reel scripts, image review.
 - Gemini image models: backgrounds, paid per image; there's no free tier. Backgrounds are cached
   and reused on a 4-week rotation.
-- ElevenLabs: voice, Starter plan or above for commercial use. Panchang reels use
-  about 2× the characters of the others.
+- ElevenLabs: Starter plan ($6/month, 30k credits) from Dec 2026, after the free trial. Reels use
+  ~12–15k characters a month (Panchang reels ~2× the others). Free (10k, non-commercial) is too small.
 - Cloudflare R2: free tier. GitHub Actions: free tier, 2,000 min/month on a private repo; paid
   overage isn't possible with the Indian card, so the account is blocked when it runs out.
 
@@ -161,3 +161,4 @@ CTA instead.
 - 2026-11-22 · Repo public until 1 Dec · free minutes ran out and GitHub can't auto-charge an Indian card; history checked for secrets first
 - 2026-11-22 · Publish workflow takes an optional post id that skips the 2 h late limit · manual catch-up after the Actions billing block
 - 2026-11-22 · Publisher runs only at slot times (6 runs + 2 fallbacks a day) instead of every 5 min · ~50 mostly idle runs a day used ~1,000 Actions minutes by 20 Nov
+- 2026-12-06 · Reel voice model eleven_multilingual_v2 → eleven_v3; ElevenLabs Starter plan · v3 sounded more human in a side-by-side test; ~12–15k chars/month doesn't fit the free 10k
