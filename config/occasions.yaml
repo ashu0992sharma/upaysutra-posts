@@ -72,11 +72,13 @@ fallback:
 
 # Evening "Kal ka din" posts on ordinary days focus on the next day's weekday
 # deity (traditional North-Indian association) and use this background tag.
+# themes_hi: the 6 AM reel on an ordinary day takes the next theme each week, so the
+# same weekday doesn't say the same thing every week.
 weekdays:
-  Monday:    {deity: "Shiv ji",                 deity_hi: "शिव जी",              tag: shiv}
-  Tuesday:   {deity: "Hanuman ji",              deity_hi: "हनुमान जी",           tag: hanuman}
-  Wednesday: {deity: "Ganesh ji",               deity_hi: "गणेश जी",             tag: ganesh}
-  Thursday:  {deity: "Shri Vishnu aur Guru Brihaspati", deity_hi: "श्री हरि",    tag: vishnu}
-  Friday:    {deity: "Maa Lakshmi",             deity_hi: "माँ लक्ष्मी",          tag: lakshmi}
-  Saturday:  {deity: "Shani Dev aur Hanuman ji", deity_hi: "शनि देव",            tag: hanuman}
-  Sunday:    {deity: "Surya Dev",               deity_hi: "सूर्य देव",            tag: surya}
+  Monday:    {deity: "Shiv ji",                 deity_hi: "शिव जी",              tag: shiv, themes_hi: [शिवलिंग पर जल चढ़ाने का भाव, बेलपत्र, ॐ नमः शिवाय का जप, सोमवार व्रत का भाव, शिव जी के माथे का चंद्रमा]}
+  Tuesday:   {deity: "Hanuman ji",              deity_hi: "हनुमान जी",           tag: hanuman, themes_hi: [हनुमान चालीसा का पाठ, संकटमोचन रूप, हनुमान जी की राम भक्ति, हनुमान जी को सिंदूर, मंगलवार का व्रत]}
+  Wednesday: {deity: "Ganesh ji",               deity_hi: "गणेश जी",             tag: ganesh, themes_hi: [गणेश जी को दूर्वा, मोदक का भोग, विघ्नहर्ता रूप, हर काम की शुभ शुरुआत, बुद्धि के देवता]}
+  Thursday:  {deity: "Shri Vishnu aur Guru Brihaspati", deity_hi: "श्री हरि",    tag: vishnu, themes_hi: [गुरु और बड़ों का सम्मान, श्री हरि को पीले फूल, केले के पेड़ की पूजा, तुलसी और श्री हरि, विष्णु सहस्रनाम]}
+  Friday:    {deity: "Maa Lakshmi",             deity_hi: "माँ लक्ष्मी",          tag: lakshmi, themes_hi: [शाम को घर में दीपक, घर की स्वच्छता और लक्ष्मी जी, सफ़ेद मिठाई का भोग, श्री सूक्त का पाठ, कमल और माँ लक्ष्मी]}
+  Saturday:  {deity: "Shani Dev aur Hanuman ji", deity_hi: "शनि देव",            tag: hanuman, themes_hi: [शनि देव न्याय के देवता, पीपल की पूजा, सरसों के तेल का दीपक, शनिवार को हनुमान भक्ति, ज़रूरतमंद को दान]}
+  Sunday:    {deity: "Surya Dev",               deity_hi: "सूर्य देव",            tag: surya, themes_hi: [सूर्य को अर्घ्य, आदित्य हृदय स्तोत्र, तांबे के लोटे से जल, सुबह की पहली धूप, गायत्री मंत्र]}

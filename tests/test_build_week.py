@@ -16,7 +16,8 @@ def week(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "DATA_DIR", tmp_path / "_data")
     monkeypatch.setattr(cli, "OUTPUT_DIR", tmp_path / "output")
     monkeypatch.setattr(automation, "calendar_problems", lambda days: [])
-    monkeypatch.setattr(automation, "update_manifest", lambda days: [])
+    monkeypatch.setattr(automation, "update_manifest",
+                        lambda days: [{"date": str(d), "slot": "post_am"} for d in days])
     monkeypatch.setattr(automation, "cfg", lambda: {"am_post": "reel"})
     monkeypatch.setattr(notify, "send", lambda *a, **k: None)
     calls = []
@@ -83,3 +84,13 @@ def test_force_rebuilds_everything(week):
     week.clear()
     build(force=True)
     assert len(week) == 8
+
+
+def test_week_with_no_posts_fails_the_run(week, monkeypatch):
+    """A build that schedules nothing (e.g. a dead API key) must not look green."""
+    monkeypatch.setattr(automation, "update_manifest", lambda days: [])
+    sent = []
+    monkeypatch.setattr(notify, "send", lambda subject, body: sent.append(subject))
+    with pytest.raises(SystemExit):
+        cli.cmd_build_week(Namespace(start=MON, days=2, force=False))
+    assert "NO posts" in sent[0]

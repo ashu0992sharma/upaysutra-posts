@@ -27,6 +27,7 @@ MANIFEST = STATE_DIR / "manifest.json"
 LEDGER = STATE_DIR / "published.json"
 PAUSES = STATE_DIR / "pauses.json"
 REEL_DIR = "1_reel_6AM"
+REEL_PM_DIR = "3_reel_8PM"
 SLOT_DIRS = {"post_am": "1_post_6AM", "story_am": "2_story_6AM", "post_pm": "3_post_8PM", "story_pm": "4_story_8PM"}
 SLOT_NAMES = {"post_am": "6 AM post", "story_am": "6 AM story", "post_pm": "8 PM post", "story_pm": "8 PM story"}
 
@@ -63,6 +64,11 @@ def items_for_day(day_dir: Path) -> list[dict]:
         reel = day_dir / REEL_DIR / "reel.mp4"
         if slot == "post_am" and c.get("am_post") == "reel" and reel.exists():
             folder, kind, pngs = reel.parent, "reel", [reel, reel.parent / "cover.png"]
+        if slot == "post_pm" and c.get("pm_post", "kal_ka_din") == "reel":
+            reel_pm = day_dir / REEL_PM_DIR / "reel.mp4"
+            if not reel_pm.exists():
+                continue                            # no 8 PM feed post that day; Kal ka din is the story
+            folder, kind, pngs = reel_pm.parent, "reel", [reel_pm, reel_pm.parent / "cover.png"]
         cap = lambda name: (folder / name).read_text(encoding="utf-8").strip() if (folder / name).exists() else ""
         items.append({
             "id": f"{d}_{slot}", "date": str(d), "slot": slot,
@@ -76,7 +82,8 @@ def items_for_day(day_dir: Path) -> list[dict]:
 
 
 def update_manifest(days: list[date]) -> list[dict]:
-    manifest = {i["id"]: i for i in _load(MANIFEST, [])}
+    rebuilt = {str(d) for d in days}                 # a rebuilt day replaces all its old items
+    manifest = {i["id"]: i for i in _load(MANIFEST, []) if i["date"] not in rebuilt}
     added = []
     for d in days:
         for folder in OUTPUT_DIR.glob(f"{d}_*/"):

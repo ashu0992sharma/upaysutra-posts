@@ -290,6 +290,81 @@ def cmd_reel(args):
     build_reel(args.date, args.start or args.date)
 
 
+def _render_reel(day, bg: Path, lines, out: Path, cfg: dict, kicker: str, rashi_kicker: str,
+                 dated: bool = True) -> float:
+    """Slides + voice for each line → out/reel.mp4 and out/cover.png. Returns the length in seconds."""
+    import shutil
+    import tempfile
+    from postgen import reel, render
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        jobs, segs = [], []
+        for i, ln in enumerate(lines):
+            first, last = i == 0, i == len(lines) - 1
+            k = rashi_kicker if ln.rashi else "" if first or last else kicker
+            html = render.reel_frame_html(day, bg, ln.show, kicker=k, hook=first, cta=last, rashi=ln.rashi,
+                                          dated=dated)
+            jobs.append((html, tmp / f"f{i}.png", render.STORY))
+        render.to_png(jobs)
+        total = 0.0
+        for i, ln in enumerate(lines):
+            a = reel.tts(ln.say, tmp / f"a{i}.mp3", cfg)
+            secs = reel.media_seconds(a) + cfg["pause_seconds"]
+            reel.segment(tmp / f"f{i}.png", a, secs, tmp / f"s{i}.mp4", cfg["fps"])
+            segs.append(tmp / f"s{i}.mp4")
+            total += secs
+        reel.concat(segs, out / "reel.mp4")
+        shutil.copy(tmp / "f0.png", out / "cover.png")
+    return total
+
+
+def evening_plan(d: date) -> Optional[dict]:
+    from postgen import evening_reel
+    source, picker = PanchangSource(location_from_env()), OccasionPicker()
+    return evening_reel.plan(d, lambda t: picker.pick(source.day(t)))
+
+
+def cmd_evening_reel(args):
+    p = evening_plan(args.date)
+    if not p:
+        print(f"{args.date}: no 8 PM reel that day")
+        return
+    build_evening_reel(args.date, p)
+
+
+def build_evening_reel(d: date, p: dict) -> Path:
+    """The 8 PM reel (Kyun / Rashi nature / festival prep) → output/<day>/3_reel_8PM/."""
+    from postgen import evening_reel
+    day = PanchangSource(location_from_env()).day(d)
+    lib = backgrounds.Library(qa=_image_qa())
+    bg = lib.choose(d, p["tag"], p["id"], 3, slot="reel_pm").path
+    writer = evening_reel.EveningReelWriter(CaptionWriter())
+    lines, caption, _ = writer.script(p)
+    cfg = load_yaml("settings")["reels"]
+    out = day_folder(d, day.weekday) / evening_reel.FOLDER
+    out.mkdir(parents=True, exist_ok=True)
+    kicker = {"kyun": "क्यों?", "rashi": "राशि स्वभाव", "prep": p.get("name_hi", "")}[p["series"]]
+    total = _render_reel(day, bg, lines, out, cfg, kicker, rashi_kicker="राशि स्वभाव", dated=False)
+    (out / "script.json").write_text(json.dumps([ln.__dict__ for ln in lines], ensure_ascii=False, indent=2),
+                                     encoding="utf-8")
+    (out / "plan.json").write_text(json.dumps(p, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_captions(out, caption + "\n\n" + evening_reel.caption_footer(p), None)
+    chars = sum(len(ln.say) for ln in lines)
+    print(f"{out / 'reel.mp4'}  ·  {p['series']}:{p['id']}  ·  {total:.1f} s  ·  {chars} voice characters")
+    for ln in lines:
+        print(f"  [{ln.source}] {ln.say}")
+    return out / "reel.mp4"
+
+
+def _evening_built(d: date, p: dict) -> bool:
+    out = day_folder(d, d.strftime("%A")) / "3_reel_8PM"
+    try:
+        same = json.loads((out / "plan.json").read_text(encoding="utf-8"))["id"] == p["id"]
+    except (OSError, ValueError, KeyError):
+        return False
+    return same and (out / "reel.mp4").exists()
+
+
 def build_reel(d: date, start: date) -> Path:
     """Build the day's reel: voiced script → one slide per line → MP4 (+ cover)."""
     import shutil
@@ -304,29 +379,12 @@ def build_reel(d: date, start: date) -> Path:
     lib = backgrounds.Library(qa=_image_qa())
     bg = lib.assigned(cap["tag"], d) or lib.choose(d, cap["tag"], cap["slug"], cap["priority"]).path
     writer = reel.ReelWriter(CaptionWriter())
-    lines, usage = writer.script(day, cap)
+    lines, usage = writer.script(day, cap, recent=reel.recent_lines(d, OUTPUT_DIR))
     cfg = writer.cfg
     out = day_folder(d, day.weekday) / "1_reel_6AM"
     out.mkdir(parents=True, exist_ok=True)
     kicker = cap["image_headline"]
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
-        jobs, audio, segs = [], [], []
-        for i, ln in enumerate(lines):
-            first, last = i == 0, i == len(lines) - 1
-            k = "आज का राशिफल" if ln.rashi else "" if first or last else kicker
-            html = render.reel_frame_html(day, bg, ln.show, kicker=k, hook=first, cta=last, rashi=ln.rashi)
-            jobs.append((html, tmp / f"f{i}.png", render.STORY))
-        render.to_png(jobs)
-        total = 0.0
-        for i, ln in enumerate(lines):
-            a = reel.tts(ln.say, tmp / f"a{i}.mp3", cfg)
-            secs = reel.media_seconds(a) + cfg["pause_seconds"]
-            reel.segment(tmp / f"f{i}.png", a, secs, tmp / f"s{i}.mp4", cfg["fps"])
-            segs.append(tmp / f"s{i}.mp4")
-            total += secs
-        reel.concat(segs, out / "reel.mp4")
-        shutil.copy(tmp / "f0.png", out / "cover.png")
+    total = _render_reel(day, bg, lines, out, cfg, kicker, rashi_kicker="आज का राशिफल")
     (out / "script.json").write_text(json.dumps([ln.__dict__ for ln in lines], ensure_ascii=False, indent=2),
                                      encoding="utf-8")
     post = out.parent / "1_post_6AM"                 # same captions as the 6 AM post (already rendered)
@@ -388,6 +446,22 @@ def cmd_build_week(args):
                 build_reel(d, start)
             except Exception as e:                   # noqa: BLE001 - the 6 AM carousel goes out instead
                 failures.append(f"{d} reel: {e} (the 6 AM carousel will be posted instead)")
+    if automation.cfg().get("pm_post") == "reel":
+        for d in days:
+            out = day_folder(d, d.strftime("%A")) / "3_reel_8PM"
+            try:
+                p = evening_plan(d)
+                if not p:
+                    if out.exists():                 # the plan changed: this day has no 8 PM reel now
+                        import shutil
+                        shutil.rmtree(out)
+                    continue
+                if not args.force and _evening_built(d, p):
+                    skipped.append(f"{d:%a} 8 PM reel")
+                    continue
+                build_evening_reel(d, p)
+            except Exception as e:                   # noqa: BLE001 - that evening just has no feed post
+                failures.append(f"{d} 8 PM reel: {e} (no 8 PM feed post that day; the story still goes out)")
     items = automation.update_manifest(days)
     summary = [f"Built {len(items)} posts/stories for {days[0]} to {days[-1]}.", ""]
     for d in days:
@@ -396,8 +470,15 @@ def cmd_build_week(args):
         summary += ["", "Already built, not regenerated: " + ", ".join(skipped)]
     if probs or failures:
         summary += ["", "Needs attention:", *probs, *failures]
-    notify.send(f"Week of {start:%d %b} built" + (" — needs attention" if probs or failures else ""), "\n".join(summary))
+    empty = [d for d in days if not any(i["date"] == str(d) for i in items)]
+    if empty:                                        # e.g. a dead API key: nothing will post on these days
+        summary[:0] = [f"NOTHING WILL POST on: {', '.join(f'{d:%a %d %b}' for d in empty)}", ""]
+    subject = (f"Week of {start:%d %b}: {len(empty)} day(s) have NO posts" if empty
+               else f"Week of {start:%d %b} built" + (" — needs attention" if probs or failures else ""))
+    notify.send(subject, "\n".join(summary))
     print("\n".join(summary))
+    if empty:
+        sys.exit(1)                                  # fail the workflow run so it isn't green
 
 
 def _has_caption(path: Path, d: date) -> bool:
@@ -496,6 +577,10 @@ def main():
     sp.add_argument("--date", type=date.fromisoformat, required=True)
     sp.add_argument("--start", type=date.fromisoformat, help="week folder (default: --date)")
     sp.set_defaults(func=cmd_reel)
+
+    sp = sub.add_parser("evening-reel", help="build the day's 8 PM reel (Kyun / Rashi / festival prep)")
+    sp.add_argument("--date", type=date.fromisoformat, required=True)
+    sp.set_defaults(func=cmd_evening_reel)
 
     sp = sub.add_parser("build-week", help="unattended: build next week's posts, manifest, summary email")
     sp.add_argument("--start", type=date.fromisoformat, help="Monday to start from (default: next Monday)")

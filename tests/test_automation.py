@@ -18,6 +18,8 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(automation, "MANIFEST", state / "manifest.json")
     monkeypatch.setattr(automation, "LEDGER", state / "published.json")
     monkeypatch.setattr(automation, "PAUSES", state / "pauses.json")
+    real_cfg = automation.cfg()
+    monkeypatch.setattr(automation, "cfg", lambda: {**real_cfg, "pm_post": "kal_ka_din"})   # legacy 8 PM image
     alerts = []
     monkeypatch.setattr(notify, "alert", lambda p, d="": alerts.append((p, d)))
     day = out / "2026-11-02_Mon"
@@ -269,3 +271,21 @@ def test_facebook_reel_three_phase_upload(monkeypatch):
     up = next(r for r in reqs if "rupload" in r[0])
     assert up[0].endswith("/v25.0/V1") and up[2]["file_url"] == "https://m/r.mp4"
     assert reqs[-1][1] == {"upload_phase": "finish", "video_id": "V1", "video_state": "PUBLISHED", "description": "desc"}
+
+
+def test_pm_reel_mode_posts_the_evening_reel_or_nothing(env, monkeypatch, tmp_path):
+    from datetime import date
+    real_cfg = automation.cfg()
+    monkeypatch.setattr(automation, "cfg", lambda: {**real_cfg, "pm_post": "reel"})
+    automation.update_manifest([date(2026, 11, 2)])
+    ids = {i["id"] for i in automation._load(automation.MANIFEST, [])}
+    assert "2026-11-02_post_pm" not in ids and "2026-11-02_story_pm" in ids    # Kal ka din is story-only
+    reel = tmp_path / "output" / "2026-11-02_Mon" / "3_reel_8PM"
+    reel.mkdir()
+    (reel / "reel.mp4").write_bytes(b"x")
+    Image.new("RGB", (10, 10)).save(reel / "cover.png")
+    (reel / "caption_instagram.txt").write_text("Kyun? (link in bio)")
+    automation.update_manifest([date(2026, 11, 2)])
+    pm = next(i for i in automation._load(automation.MANIFEST, []) if i["id"] == "2026-11-02_post_pm")
+    assert pm["kind"] == "reel" and pm["files"][0].endswith("3_reel_8PM/reel.mp4")
+    assert pm["caption_instagram"] == "Kyun? (link in bio)"

@@ -28,7 +28,7 @@
   <div class="bg"></div><div class="shade"></div><div class="scrim"></div>
   <div class="topbar">
     {% include "_logo.html" %}
-    <div class="chip">{{ date_chip }}</div>
+    {% if date_chip %}<div class="chip">{{ date_chip }}</div>{% endif %}
   </div>
   <div class="mid">
     {% if kicker %}<div class="kicker">✦ {{ kicker }} ✦</div>{% endif %}

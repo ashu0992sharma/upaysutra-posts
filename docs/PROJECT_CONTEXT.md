@@ -29,8 +29,8 @@ Owner: Ashutosh Sharma. Repo: `ashu0992sharma/upaysutra-posts` (private).
 | Saturday 4:00 PM | GitHub Actions builds next Monday–Sunday: captions, images, reels, schedule. Summary email. |
 | Daily 6:00 AM | Morning post (a **reel**; the carousel is the fallback if no reel was built) |
 | Daily 6:15 AM | Morning story |
-| Daily 8:00 PM | "Kal ka din" post (preview of tomorrow) |
-| Daily 8:15 PM | Evening story |
+| Mon / Wed / Fri 8:00 PM | Evening **reel** ("Kyun?" or "Rashi swabhav"); a festival prep reel 2 days before big festivals. No 8 PM feed post on other days |
+| Daily 8:15 PM | Evening story: "Kal ka din" (preview of tomorrow) |
 | Daily 8:30 PM | Preview email of tomorrow's posts |
 
 - **Veto mode:** posts go out unless paused. To stop one, run the **pause** workflow
@@ -74,8 +74,17 @@ Owner: Ashutosh Sharma. Repo: `ashu0992sharma/upaysutra-posts` (private).
 - Posted as a reel (see below). The carousel version is the fallback: 1 panchang, 2–4
   rashis, 5 app slide.
 
-**Evening (8 PM):** "Kal ka din", a preview of tomorrow. Festival eves use the
-festival's look; otherwise tomorrow's weekday deity.
+**Evening (8 PM feed):** a reel that isn't tied to a date, so it keeps reaching people for weeks
+(and is the natural boost candidate). Defined in `config/evening_reels.yaml`:
+- Mon / Wed / Fri only (gaps keep voice costs down), alternating **Kyun?** (why we follow a
+  practice; 16 curated topics) and **Rashi swabhav** (traits of one rashi; never predictions).
+- **Festival prep reel** 2 days before every priority-1 festival and every Ekadashi; it takes that
+  day's slot. The festival date is spoken by code; it points to the festival-morning post.
+- The AI only phrases the curated point for each topic. Add or edit topics in that file.
+
+**Evening story (8:15 PM):** "Kal ka din", a preview of tomorrow. Festival eves use the
+festival's look; otherwise tomorrow's weekday deity. It was the 8 PM feed post until 6 Dec;
+as a feed post it got almost no views (stale after midnight, not shown to non-followers).
 
 **Stories:** key timings plus an app link. IG link stickers can't be added by the API,
 so stories say "link in bio".
@@ -100,6 +109,13 @@ CTA instead.
 - Order: hook → meaning → timing → (Panchang days: 3 rashis) → upay → follow CTA.
 - Ordinary reels run ~15–23 s. Panchang reels with rashis run ~45 s (v3 reads ~20% faster than v2).
 - Words the voice mispronounces go in `settings.yaml` → `reels.pronounce`.
+- **Variety (from 6 Dec):** ordinary-day reels take a weekly theme per weekday
+  (`occasions.yaml` → `themes_hi`), rotate the hook style, see the last 4 same-weekday reels
+  and must not reuse their opening; stock phrases in `reels.overused` are rejected. The spoken
+  timing alternates Rahu Kaal / Abhijit. Before this, every Saturday reel opened the same way.
+- **Planned switch to Sarvam AI** (`bulbul:v4-flash`, speaker `anand_hi_documentary`) once the paid
+  ElevenLabs plan ends (4 Jan 2027); the Sat 9 Jan build is the first that must use it. Picked in a side-by-side test (samples in
+  `output/_data/reel_samples/sarvam/`); about ₹35/month vs ~₹510.
 
 **App links**
 - Instagram captions say "(link in bio)". The bio has the get-app and Play Store links.
@@ -113,7 +129,9 @@ CTA instead.
   When it ends, compare reach and the non-follower share against carousels. Also
   compare watch time on ~60 s Panchang reels vs. shorter reels; if people drop off,
   cut the "meaning" line on Panchang days.
-- **Posting volume:** 2 feed posts + 2 stories a day. Measure for 3–4 weeks in Insights
+- **Evening reels, from 7 Dec 2026.** Compare their reach and non-follower share with the morning
+  reels after ~3 weeks; drop or swap the weaker series.
+- **Posting volume:** 1–2 feed posts + 2 stories a day (was 2 + 2 until 6 Dec). Measure for 3–4 weeks in Insights
   before adding a third feed post (more feed posts can thin reach; stories are the
   cheaper extra touchpoint).
 
@@ -133,14 +151,25 @@ CTA instead.
       `python -m postgen check-calendar --year 2027`. Uncovered dates stop the build on purpose.
 - [ ] Switch `automation.mode` from `veto` to `auto` once the trial is trusted.
 - [ ] Review the reels test results (~19 Nov).
+- [ ] **Switch reel voice to Sarvam before the Sat 9 Jan 2027 build.** ElevenLabs Starter ends 4 Jan
+      (cancel early under Subscription → Billing; it stays active until then; the 2 Jan build still uses it).
+      Needs code + `SARVAM_API_KEY` Actions secret. First get written confirmation
+      from support@sarvam.ai that Bulbul v4 Flash audio may be used commercially (their licensing
+      page names only Bulbul v3). A weekly Monday reminder is set in the Claude desktop app.
+
+- [ ] **Update the GitHub secret `ANTHROPIC_API_KEY`** (the old key was disabled; on 6 Dec it still
+      showed 30 Oct). The 5 Dec build made 0 posts because of it; 7–13 Dec was built locally.
+- [ ] Review the 16 "Kyun?" points and 12 rashi traits in `config/evening_reels.yaml`.
 
 ## Costs and services
 
 - Claude Sonnet: captions, reel scripts, image review.
 - Gemini image models: backgrounds, paid per image; there's no free tier. Backgrounds are cached
   and reused on a 4-week rotation.
-- ElevenLabs: Starter plan ($6/month, 30k credits) from Dec 2026, after the free trial. Reels use
-  ~12–15k characters a month (Panchang reels ~2× the others). Free (10k, non-commercial) is too small.
+- ElevenLabs: Starter plan ($6/month, 30k credits) from Dec 2026, after the free trial; to be dropped for Sarvam (see Reels). Reels use
+  ~12–15k characters a month for morning reels (Panchang reels ~2× the others), plus ~4k for
+  the 3 evening reels a week. Free (10k, non-commercial) is too small.
+- Sarvam AI (planned): pay as you go, ₹2 per 1,000 characters for Bulbul v4 Flash, no monthly fee, ₹100 free signup credit.
 - Cloudflare R2: free tier. GitHub Actions: free tier, 2,000 min/month on a private repo; paid
   overage isn't possible with the Indian card, so the account is blocked when it runs out.
 
@@ -162,3 +191,7 @@ CTA instead.
 - 2026-11-22 · Publish workflow takes an optional post id that skips the 2 h late limit · manual catch-up after the Actions billing block
 - 2026-11-22 · Publisher runs only at slot times (6 runs + 2 fallbacks a day) instead of every 5 min · ~50 mostly idle runs a day used ~1,000 Actions minutes by 20 Nov
 - 2026-12-06 · Reel voice model eleven_multilingual_v2 → eleven_v3; ElevenLabs Starter plan · v3 sounded more human in a side-by-side test; ~12–15k chars/month doesn't fit the free 10k
+- 2026-12-06 · Reel voice to move from ElevenLabs to Sarvam Bulbul v4 Flash (`anand_hi_documentary`) after the paid ElevenLabs plan ends (4 Jan 2027) · about 1/15 the cost; owner preferred it among 5 Sarvam voices; already paid for December
+- 2026-12-06 · "Kal ka din" becomes story-only; 8 PM feed gets evening reels (Kyun? / Rashi swabhav on Mon-Wed-Fri, festival prep 2 days ahead) · Kal ka din posts got no views; dated content isn't shown to non-followers; gaps keep voice costs down
+- 2026-12-06 · Morning reels rotate weekly themes and reject openings/phrases used in the last 4 weeks · every Saturday reel opened the same way
+- 2026-12-06 · build-week fails the run and emails "NOTHING WILL POST" when a day has no posts · the 5 Dec build made 0 posts (dead API key) and still showed green

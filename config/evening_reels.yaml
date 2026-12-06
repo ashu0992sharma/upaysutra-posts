@@ -1,0 +1,63 @@
+# 8 PM evening reels (postgen/evening_reel.py). These replace the "Kal ka din" feed post,
+# which is now only the 8:15 PM story. Content isn't tied to a date, so a reel keeps
+# reaching people for weeks (and makes a good boost candidate).
+#
+# Accuracy rule as everywhere: the AI only PHRASES the points written here. It must not
+# add other stories, claims or facts. Edit a point here to change what a reel says.
+#
+# Schedule: regular reels on `weekdays`, alternating Kyun → Rashi → Kyun …, each series
+# working through its list in order. A festival prep reel goes out `prep_days_before`
+# days before every priority-1 festival and every Ekadashi; it takes that day's slot.
+weekdays: [Monday, Wednesday, Friday]
+series_order: [kyun, rashi]
+epoch: 2026-12-07          # first Monday of the series; rotation counts from here
+prep_days_before: 2
+prep_for: {max_priority: 1, also: [ekadashi]}   # occasion slugs from occasions.yaml
+
+kyun:   # "Kyun?" — why we do a common practice. point = the traditional belief to explain.
+  - {id: shani-tel,   tag: hanuman, q: "शनि देव को सरसों का तेल क्यों चढ़ाते हैं?",
+     point: "कथा है कि युद्ध में घायल शनि देव के दर्द को हनुमान जी ने तेल लगाकर शांत किया था। तभी से माना जाता है कि शनिवार को तेल चढ़ाने से शनि देव प्रसन्न होते हैं।"}
+  - {id: tulsi-todna, tag: vishnu,  q: "रविवार और एकादशी को तुलसी के पत्ते क्यों नहीं तोड़ते?",
+     point: "माना जाता है कि एकादशी को तुलसी माता स्वयं श्री हरि के लिए व्रत रखती हैं और रविवार को उन्हें विश्राम दिया जाता है। इसलिए पूजा के पत्ते एक दिन पहले ही तोड़ लिए जाते हैं।"}
+  - {id: bel-patra,   tag: shiv,    q: "शिव जी को बेलपत्र क्यों चढ़ाते हैं?",
+     point: "बेलपत्र के तीन पत्तों को शिव जी के तीन नेत्रों और त्रिशूल का प्रतीक माना जाता है। मान्यता है कि बेलपत्र शिव जी को शीतलता देता है।"}
+  - {id: durva,       tag: ganesh,  q: "गणेश जी को दूर्वा घास क्यों चढ़ाते हैं?",
+     point: "कथा है कि अनलासुर राक्षस को निगलने के बाद गणेश जी के पेट की जलन दूर्वा से शांत हुई थी। तभी से दूर्वा गणेश जी को सबसे प्रिय मानी जाती है।"}
+  - {id: shankh,      tag: vishnu,  q: "पूजा में शंख क्यों बजाया जाता है?",
+     point: "शंख समुद्र मंथन से निकला था, इसलिए इसे माँ लक्ष्मी का भाई माना जाता है। मान्यता है कि शंख की ध्वनि से घर का वातावरण पवित्र होता है।"}
+  - {id: hanuman-sindoor, tag: hanuman, q: "हनुमान जी को सिंदूर क्यों चढ़ाते हैं?",
+     point: "कथा है कि सीता माता को माँग में सिंदूर लगाते देख, हनुमान जी ने श्री राम की लंबी आयु के लिए अपने पूरे शरीर पर सिंदूर लगा लिया था।"}
+  - {id: surya-arghya, tag: surya,  q: "सुबह सूर्य को जल क्यों चढ़ाते हैं?",
+     point: "सूर्य देव को प्रत्यक्ष देवता माना जाता है, जिन्हें हम रोज़ देख सकते हैं। मान्यता है कि सुबह तांबे के लोटे से अर्घ्य देने से मन में ऊर्जा और अनुशासन आता है।"}
+  - {id: ekadashi-chawal, tag: vishnu, q: "एकादशी को चावल क्यों नहीं खाते?",
+     point: "पौराणिक कथा के अनुसार महर्षि मेधा का अंश एकादशी के दिन चावल और जौ के रूप में धरती पर आया था। इसलिए माना जाता है कि इस दिन चावल नहीं खाना चाहिए।"}
+  - {id: kalash-nariyal, tag: lakshmi, q: "पूजा में कलश पर नारियल क्यों रखते हैं?",
+     point: "कलश को ब्रह्मांड और शुभ आरंभ का प्रतीक माना जाता है, और नारियल को श्रीफल, यानी माँ लक्ष्मी का फल। इसलिए हर शुभ काम कलश स्थापना से शुरू होता है।"}
+  - {id: parikrama,   tag: diya,    q: "परिक्रमा हमेशा दाईं ओर से क्यों करते हैं?",
+     point: "परिक्रमा में भगवान को केंद्र में और अपने दाहिने रखा जाता है, क्योंकि दाहिना भाग शुभ माना जाता है। इसका भाव है कि हमारा जीवन ईश्वर के चारों ओर घूमे।"}
+  - {id: kalawa,      tag: diya,    q: "कलाई पर कलावा क्यों बाँधते हैं?",
+     point: "कलावा को रक्षा सूत्र कहा जाता है। कथा है कि माँ लक्ष्मी ने राजा बलि को रक्षा सूत्र बाँधा था। मान्यता है कि इसमें देवताओं का आशीर्वाद होता है।"}
+  - {id: peepal-diya, tag: hanuman, q: "शनिवार को पीपल के नीचे दीपक क्यों जलाते हैं?",
+     point: "पीपल के वृक्ष में त्रिदेव, यानी ब्रह्मा, विष्णु और महेश का वास माना जाता है। शनिवार को पीपल की पूजा शनि देव की कृपा के लिए की जाती है।"}
+  - {id: tilak,       tag: cosmic,  q: "माथे पर तिलक क्यों लगाते हैं?",
+     point: "तिलक दोनों भौंहों के बीच लगाया जाता है, जिसे आज्ञा चक्र का स्थान माना जाता है। तिलक भक्ति और ईश्वर के प्रति समर्पण का चिह्न है।"}
+  - {id: mandir-ghanti, tag: diya,  q: "मंदिर में घंटी क्यों बजाते हैं?",
+     point: "माना जाता है कि घंटी की ध्वनि से मन बाहर की बातों से हटकर पूजा में लगता है, और यह भगवान के सामने अपनी उपस्थिति का विनम्र संकेत है।"}
+  - {id: shiv-jal,    tag: shiv,    q: "शिवलिंग पर जल क्यों चढ़ाते हैं?",
+     point: "कथा है कि समुद्र मंथन से निकले विष को शिव जी ने कंठ में धारण किया था। उनकी तपन शांत करने के लिए जल चढ़ाने की परंपरा मानी जाती है।"}
+  - {id: guruvar-peela, tag: vishnu, q: "गुरुवार को पीले रंग का महत्व क्यों है?",
+     point: "गुरुवार देवगुरु बृहस्पति और श्री हरि का दिन है, और पीला रंग बृहस्पति का रंग माना जाता है। इसलिए इस दिन पूजा में पीले फूल और चने की दाल चढ़ाई जाती है।"}
+
+rashi:  # "Rashi nature" — traits only, never predictions. lord/element are standard jyotish.
+  - {id: mesh,      symbol: "♈", name_hi: मेष,      lord_hi: मंगल,     element_hi: अग्नि,  traits_hi: [साहसी, ऊर्जा से भरे, जल्दी फ़ैसला लेने वाले]}
+  - {id: vrishabh,  symbol: "♉", name_hi: वृषभ,     lord_hi: शुक्र,     element_hi: पृथ्वी, traits_hi: [धैर्यवान, भरोसेमंद, सुख-सुविधा पसंद]}
+  - {id: mithun,    symbol: "♊", name_hi: मिथुन,    lord_hi: बुध,      element_hi: वायु,   traits_hi: [बातचीत में माहिर, जिज्ञासु, जल्दी सीखने वाले]}
+  - {id: kark,      symbol: "♋", name_hi: कर्क,      lord_hi: चंद्र,     element_hi: जल,    traits_hi: [भावुक, परिवार से गहराई से जुड़े, सबका ख़्याल रखने वाले]}
+  - {id: singh,     symbol: "♌", name_hi: सिंह,      lord_hi: सूर्य,     element_hi: अग्नि,  traits_hi: [आत्मविश्वासी, उदार, आगे बढ़कर नेतृत्व करने वाले]}
+  - {id: kanya,     symbol: "♍", name_hi: कन्या,     lord_hi: बुध,      element_hi: पृथ्वी, traits_hi: [व्यवस्थित, मेहनती, बारीकी पर ध्यान देने वाले]}
+  - {id: tula,      symbol: "♎", name_hi: तुला,      lord_hi: शुक्र,     element_hi: वायु,   traits_hi: [संतुलन पसंद, न्यायप्रिय, मिलनसार]}
+  - {id: vrishchik, symbol: "♏", name_hi: वृश्चिक,   lord_hi: मंगल,     element_hi: जल,    traits_hi: [गहरी सोच वाले, दृढ़ निश्चयी, बात मन में रखने वाले]}
+  - {id: dhanu,     symbol: "♐", name_hi: धनु,      lord_hi: बृहस्पति,  element_hi: अग्नि,  traits_hi: [आशावादी, ज्ञान प्रेमी, खुले विचारों वाले]}
+  - {id: makar,     symbol: "♑", name_hi: मकर,      lord_hi: शनि,      element_hi: पृथ्वी, traits_hi: [अनुशासित, धैर्यवान, लक्ष्य पर टिके रहने वाले]}
+  - {id: kumbh,     symbol: "♒", name_hi: कुंभ,      lord_hi: शनि,      element_hi: वायु,   traits_hi: [अलग सोच वाले, मददगार, स्वतंत्र स्वभाव के]}
+  - {id: meen,      symbol: "♓", name_hi: मीन,      lord_hi: बृहस्पति,  element_hi: जल,    traits_hi: [दयालु, कल्पनाशील, आध्यात्मिक]}

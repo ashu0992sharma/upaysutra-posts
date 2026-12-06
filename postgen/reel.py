@@ -54,6 +54,10 @@ class Line:
 
 def timing_line(day: DayFacts, kind: str) -> Optional[Line]:
     """The one timing worth saying out loud, built by code (never by the LLM)."""
+    if kind == "panchang" and day.abhijit_muhurat and day.date.toordinal() % 2 == 0:
+        ab = day.abhijit_muhurat                       # alternate with Rahu Kaal so days don't sound alike
+        return Line(f"आज अभिजीत मुहूर्त {spoken_span(ab.start, ab.end)} रहेगा, शुभ काम के लिए यह अच्छा समय माना जाता है।",
+                    f"अभिजीत मुहूर्त: {names.span_hi(ab.start, ab.end)}", "code")
     if kind == "panchang":
         rk = day.rahu_kaal
         return Line(f"आज राहु काल {spoken_span(rk.start, rk.end)} रहेगा, इस समय कोई शुभ काम शुरू न करें।",
@@ -82,13 +86,31 @@ You are writing the SPOKEN script for a 15–25 second Instagram reel, in simple
 Return 3 lines, in order:
 1. hook: makes a scrolling viewer stop. Specific to the day; a benefit or a gentle question. Max 12 words. (e.g. "आज रमा एकादशी है — बस ये एक काम ज़रूर करें।" is too pushy; prefer "आज रमा एकादशी है, श्री हरि की कृपा पाने का सुंदर दिन।")
 2. meaning: one line on why the day matters (tradition and belief, "माना जाता है").
-3. upay: exactly the upay given in the facts (same remedy), as one spoken instruction.
+3. upay: exactly the upay given in the facts (same remedy), as one spoken instruction. If upay_to_use says "Choose", pick one as it asks.
 
 For each line give:
 - say: what the voice says. Natural spoken Hindi, short sentences, no English words except names.
 - show: 2–6 word on-screen version of the same line (max 34 characters), Devanagari.
 
 Never mention a time, date, number of minutes, "follow", the app, or a link: the app adds the timing line and the closing line itself."""
+
+
+HOOK_STYLES = ["a gentle question to the viewer", "a little-known detail about the theme, told simply",
+               "the feeling (bhaav) behind the theme", "a short paraphrase of what tradition says about the theme"]
+
+
+def recent_lines(d: date, output_dir: Path, weeks: int = 4) -> list[str]:
+    """Hook and meaning lines of the last few same-weekday reels, so the LLM can avoid them."""
+    seen = []
+    for w in range(1, weeks + 1):
+        prev = d.toordinal() - 7 * w
+        for f in output_dir.glob(f"{date.fromordinal(prev)}_*/1_reel_6AM/script.json"):
+            seen += [ln["say"] for ln in json.loads(f.read_text(encoding="utf-8")) if ln.get("source") == "llm"][:2]
+    return seen
+
+
+def _opening(text: str, n: int = 4) -> str:
+    return " ".join(re.sub(r"[^\wऀ-ॿ ]", " ", text).split()[:n])
 
 
 class ReelLine(BaseModel):
@@ -117,6 +139,7 @@ class ReelWriter:
         self.base = base
         self.cfg = load_yaml("settings")["reels"]
         self.cta = load_yaml("brand")["reel_cta"]
+        self.recent: list[str] = []
 
     def facts(self, day: DayFacts, cap: dict) -> dict:
         upay = cap.get("upay_hi") or (cap.get("llm") or {}).get("upay") or ""
@@ -126,12 +149,21 @@ class ReelWriter:
              "upay_to_use": upay}
         if cap["kind"] == "panchang":
             deity = load_yaml("occasions")["weekdays"][day.weekday]["deity_hi"]
-            f.update(occasion="आज का पंचांग (ordinary day)", weekday_deity=deity,
-                     note="No festival today: build the hook and meaning around the weekday deity.")
-            if not upay:
-                f["upay_to_use"] = f"{deity} का स्मरण करते हुए एक दीपक जलाएँ"
+            themes = load_yaml("occasions")["weekdays"][day.weekday].get("themes_hi") or [deity]
+            theme = themes[(day.date.toordinal() // 7) % len(themes)]
+            f.update(occasion="आज का पंचांग (ordinary day)", weekday_deity=deity, theme=theme,
+                     note=f"No festival today: build the hook and meaning around this week's theme ({theme}) "
+                          "for the weekday deity, not around the weekday in general.")
+            if not upay:                               # no fixed upay: one tied to this week's theme
+                f["upay_to_use"] = (f"Choose ONE simple, safe home upay connected to '{theme}' for {deity} "
+                                    "(e.g. a diya, a short well-known mantra, offering water or flowers, a small daan). "
+                                    "Not just 'light a diya while remembering' — make it specific to the theme.")
         else:
             f.update(occasion=cap["image_headline"])
+        f["hook_style"] = HOOK_STYLES[day.date.toordinal() % len(HOOK_STYLES)]
+        if self.recent:
+            f["already_said_recently"] = self.recent
+            f["variety"] = "Don't reuse the wording, opening or idea of already_said_recently."
         return f
 
     def problems(self, s: dict, day: DayFacts, cap: dict) -> list[str]:
@@ -148,13 +180,21 @@ class ReelWriter:
         for k in ("hook", "meaning", "upay"):
             if len(s[k]["show"]) > 40:
                 probs.append(f"{k} show is {len(s[k]['show'])} characters; max 34")
+        for k in ("hook", "meaning", "upay"):
+            for phrase in self.cfg.get("overused", []):
+                if phrase in s[k]["say"]:
+                    probs.append(f"{k}: '{phrase}' is overused in past reels; say it differently")
+        hook_open = _opening(s["hook"]["say"])
+        if any(_opening(r) == hook_open for r in self.recent):
+            probs.append(f"hook starts like a recent reel ('{hook_open}…'); open differently")
         total = sum(len(s[k]["say"]) for k in ("hook", "meaning", "upay"))
         budget = self.cfg["max_script_chars"] - 140          # room for the timing + closing lines
         if total > budget:
             probs.append(f"the three lines total {total} characters; keep them under {budget}")
         return probs
 
-    def script(self, day: DayFacts, cap: dict) -> tuple[list[Line], dict]:
+    def script(self, day: DayFacts, cap: dict, recent: Optional[list[str]] = None) -> tuple[list[Line], dict]:
+        self.recent = recent or []
         facts = self.facts(day, cap)
         feedback, usage = [], {"input_tokens": 0, "output_tokens": 0}
         for _ in range(self.base.settings.get("max_attempts", 3)):
