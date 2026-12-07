@@ -126,10 +126,21 @@ CTA instead.
 
 ## Experiments running
 
-- **Reels test, 5–19 Nov 2026.** Started because reach was ~8–10 people, all followers.
-  When it ends, compare reach and the non-follower share against carousels. Also
-  compare watch time on ~60 s Panchang reels vs. shorter reels; if people drop off,
+- **Reels test, 5–19 Nov 2026: reels won.** Started because reach was ~8–10 people, all followers.
+  IG grid on 7 Dec: festival/vrat-day morning reels 1,270–1,520 views (Kalashtami 1 Dec reached
+  1,271 before any boost); ordinary weekday-deity reel 171, Utpanna Ekadashi 385; "Kal ka din"
+  image feed posts 7–32. Owner's own on-camera reels do best (16.6K boosted, 1,522, 240).
+  Still to check: watch time on ~45 s Panchang reels vs. shorter ones; if people drop off,
   cut the "meaning" line on Panchang days.
+- **Ordinary-day reels are the weak spot** (~170 views vs ~1,300 on festival days). Give the weekly
+  themes and varied openings (from 6 Dec) 2–3 weeks; if still low, try the rashifal as the hook.
+- **Paid boost, from ~5 Dec 2026.** Owner's hand-made calendar reel, Instagram "profile visits" goal,
+  ₹180/day for 5 days, Hindi-belt states. After 2 days: ₹188 spent, 3,614 viewers, 138 follows
+  (**~₹1.4 per follower**; judge on follows, not profile visits: most followed from the reel itself),
+  41% 3-second plays, 242 reactions, 37 shares. Placements: Reels 3,097, Feed 703, Stories 7.
+  Delivery went to men 25–44 (~¾ male) in Rajasthan, MP, UP, Bihar. The reel reached 16.6K in all,
+  so the boost seeded organic spread. Use these as the baseline for the next boost (try an
+  evergreen evening reel; try Rajasthan/MP/UP only). Don't edit a boost while it runs.
 - **Evening reels, from 7 Dec 2026.** Compare their reach and non-follower share with the morning
   reels after ~3 weeks; drop or swap the weaker series.
 - **Posting volume:** 1–2 feed posts + 2 stories a day (was 2 + 2 until 6 Dec). Measure for 3–4 weeks in Insights
@@ -151,7 +162,8 @@ CTA instead.
 - [ ] `config/calendar/2027.yaml` must exist before any post after 31 Dec 2026, then run
       `python -m postgen check-calendar --year 2027`. Uncovered dates stop the build on purpose.
 - [ ] Switch `automation.mode` from `veto` to `auto` once the trial is trusted.
-- [ ] Review the reels test results (~19 Nov).
+- [ ] **After the boost ends (~10 Dec):** for a week, check unfollows, whether organic reach of the
+      6 AM reels rises, and Play Console installs via the bio link during the boost dates.
 - [ ] **Switch reel voice to Sarvam before the Sat 9 Jan 2027 build.** ElevenLabs Starter ends 4 Jan
       (cancel early under Subscription → Billing; it stays active until then; the 2 Jan build still uses it).
       Needs code + `SARVAM_API_KEY` Actions secret. Licensing settled 7 Dec: Sarvam support pointed to
@@ -199,3 +211,5 @@ CTA instead.
 - 2026-12-06 · build-week fails the run and emails "NOTHING WILL POST" when a day has no posts · the 5 Dec build made 0 posts (dead API key) and still showed green
 - 2026-12-07 · Duplicate check compares stories with stories and feed posts with feed posts · a monthly reel scheduled by hand at 6 AM made the 6:15 story skip on both platforms
 - 2026-12-07 · Sarvam audio is fine for commercial reels · support's reply points to their commercial-licensing page: TTS API output generated on our account with credits used carries a perpetual production license
+- 2026-12-07 · Reels test closed: reels stay the feed format · festival-day reels reach ~1,300 vs ~10 for carousels; Kal ka din images got 7–32
+- 2026-12-07 · Boost baseline ₹1.4 per follower; spend boosts on reels that already perform, preferably on-camera · 138 follows for ₹188 and the boosted reel grew to 16.6K
