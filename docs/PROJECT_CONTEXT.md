@@ -154,9 +154,10 @@ CTA instead.
 - [ ] Review the reels test results (~19 Nov).
 - [ ] **Switch reel voice to Sarvam before the Sat 9 Jan 2027 build.** ElevenLabs Starter ends 4 Jan
       (cancel early under Subscription → Billing; it stays active until then; the 2 Jan build still uses it).
-      Needs code + `SARVAM_API_KEY` Actions secret. First get written confirmation
-      from support@sarvam.ai that Bulbul v4 Flash audio may be used commercially (their licensing
-      page names only Bulbul v3). A weekly Monday reminder is set in the Claude desktop app.
+      Needs code + `SARVAM_API_KEY` Actions secret. Licensing settled 7 Dec: Sarvam support pointed to
+      their commercial-licensing page, which covers Text-to-Speech API audio generated on our account
+      with credits used (free credits included); rights are perpetual for exported audio. Generate final
+      reels on our own account, not from test samples. A weekly Monday reminder is set in the Claude desktop app.
 
 - [ ] **Update the GitHub secret `ANTHROPIC_API_KEY`** (the old key was disabled; on 6 Dec it still
       showed 30 Oct). The 5 Dec build made 0 posts because of it; 7–13 Dec was built locally.
@@ -197,3 +198,4 @@ CTA instead.
 - 2026-12-06 · Morning reels rotate weekly themes and reject openings/phrases used in the last 4 weeks · every Saturday reel opened the same way
 - 2026-12-06 · build-week fails the run and emails "NOTHING WILL POST" when a day has no posts · the 5 Dec build made 0 posts (dead API key) and still showed green
 - 2026-12-07 · Duplicate check compares stories with stories and feed posts with feed posts · a monthly reel scheduled by hand at 6 AM made the 6:15 story skip on both platforms
+- 2026-12-07 · Sarvam audio is fine for commercial reels · support's reply points to their commercial-licensing page: TTS API output generated on our account with credits used carries a perpetual production license
