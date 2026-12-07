@@ -9,7 +9,7 @@ the source of truth for *how*.
 tool? Ask it to write the decision as one log line (date · what · why) and add it
 here (Cowork can edit this file directly), or paste it into Claude Code.
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ---
 
@@ -39,7 +39,8 @@ Owner: Ashutosh Sharma. Repo: `ashu0992sharma/upaysutra-posts` (private).
 - A Cloudflare cron starts the publisher at 6:00, 6:15, 6:30 AM and 8:00, 8:15, 8:30 PM IST
   (the :30 runs retry failures); GitHub's own schedule adds a 7:00 AM / 9:00 PM fallback.
   It never posts more than 2 hours late, and skips a slot if something is already posted
-  around that time.
+  around that time: a story only if there's already a story, a feed post only if there's a feed post
+  (so a reel you schedule by hand doesn't block our story).
 - **Catch-up:** to send a post that's over 2 hours late, run the publish workflow with its
   post id in the "item" box (e.g. `2026-11-22_story_pm`).
 - The weekly build skips anything already built (captions, images, reels). Use the
@@ -145,8 +146,8 @@ CTA instead.
 - [ ] Change the Cloudflare cron to the new publish times (see How it runs).
 
 - [ ] Drik muhurat times for **Bhai Dooj (11 Nov 2026)**. Missing, so the post goes out without them.
-- [ ] Facebook 6:15 AM story was skipped on 5 Nov as a false duplicate. The Facebook reel
-      the system posted itself probably isn't recognised as its own post.
+- [ ] Facebook 6:15 AM story was skipped on 5 Nov as a false duplicate (our own reel). Stories now
+      only check against stories (7 Dec), which should fix it; close after a week with no such skip.
 - [ ] `config/calendar/2027.yaml` must exist before any post after 31 Dec 2026, then run
       `python -m postgen check-calendar --year 2027`. Uncovered dates stop the build on purpose.
 - [ ] Switch `automation.mode` from `veto` to `auto` once the trial is trusted.
@@ -195,3 +196,4 @@ CTA instead.
 - 2026-12-06 · "Kal ka din" becomes story-only; 8 PM feed gets evening reels (Kyun? / Rashi swabhav on Mon-Wed-Fri, festival prep 2 days ahead) · Kal ka din posts got no views; dated content isn't shown to non-followers; gaps keep voice costs down
 - 2026-12-06 · Morning reels rotate weekly themes and reject openings/phrases used in the last 4 weeks · every Saturday reel opened the same way
 - 2026-12-06 · build-week fails the run and emails "NOTHING WILL POST" when a day has no posts · the 5 Dec build made 0 posts (dead API key) and still showed green
+- 2026-12-07 · Duplicate check compares stories with stories and feed posts with feed posts · a monthly reel scheduled by hand at 6 AM made the 6:15 story skip on both platforms

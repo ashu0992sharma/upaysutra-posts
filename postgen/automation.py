@@ -155,7 +155,8 @@ def publish_due(now: Optional[datetime] = None, client=None, dry_run: bool = Fal
         for platform in todo:
             try:
                 if not dry_run:
-                    existing = client.recent_posts(platform, at, cfg_window(), exclude=ours)
+                    existing = client.recent_posts(platform, at, cfg_window(), exclude=ours,
+                                                    stories=item["kind"] == "story")
                     if existing:
                         done[platform] = {"skipped": existing, "at": now.isoformat()}
                         report["skipped"].append(f"{item['id']} → {platform}: something is already posted "

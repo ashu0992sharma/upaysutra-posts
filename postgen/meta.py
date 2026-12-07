@@ -15,7 +15,7 @@ Credentials come from the environment (GitHub Actions secrets):
 import json
 import os
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import requests
@@ -91,14 +91,25 @@ class MetaClient:
     def ig_story(self, url: str) -> str:
         return self._ig_publish(self._ig_container(image_url=url, media_type="STORIES"))
 
-    def recent_posts(self, platform: str, around: datetime, window_min: int = 60, exclude=()) -> list[str]:
+    def recent_posts(self, platform: str, around: datetime, window_min: int = 60, exclude=(),
+                     stories: bool = False) -> list[str]:
         """Posts already on the account within `window_min` of `around`: a manual post,
-        or one from an earlier run. Returns their ids (empty = nothing there)."""
+        or one from an earlier run. Returns their ids (empty = nothing there).
+        stories=True looks only at stories, otherwise only at feed posts (reels included):
+        a scheduled feed reel at 6 AM must not make the 6:15 story look like a duplicate."""
         lo, hi = around - timedelta(minutes=window_min), around + timedelta(minutes=window_min)
         if platform == "instagram":
-            rows = self._req("GET", f"{self.ig_id}/media", self.token, fields="id,timestamp", limit=50).get("data", [])
-            rows += self._req("GET", f"{self.ig_id}/stories", self.token, fields="id,timestamp").get("data", [])
+            edge = "stories" if stories else "media"
+            rows = self._req("GET", f"{self.ig_id}/{edge}", self.token, fields="id,timestamp", limit=50).get("data", [])
             stamp = lambda r: r.get("timestamp")
+        elif platform == "facebook" and stories:
+            try:
+                rows = self._req("GET", f"{self.page_id}/stories", self.page_token,
+                                 fields="post_id,creation_time", limit=50).get("data", [])
+            except MetaError:                       # no access to the stories edge: don't block the story
+                rows = []
+            rows = [{"id": r.get("post_id", ""), "t": r.get("creation_time")} for r in rows]
+            stamp = lambda r: r.get("t")
         elif platform == "facebook":
             rows = self._req("GET", f"{self.page_id}/posts", self.page_token, fields="id,created_time", limit=50).get("data", [])
             # Scheduled-but-not-yet-live Page posts (made in Business Suite or earlier runs)
@@ -113,11 +124,10 @@ class MetaClient:
             # FB post ids are "<page>_<object>"; a reel's post is "<page>_<video id>".
             if r["id"] in exclude or r["id"].split("_")[-1] in exclude:          # posts this system published itself are not duplicates
                 continue
-            t = stamp(r)
-            if t and lo <= datetime.fromisoformat(t.replace("+0000", "+00:00")) <= hi:
+            t = _when(stamp(r))
+            if t and lo <= t <= hi:
                 hits.append(r["id"])
         return hits
-
 
     # ---------- Facebook Page ----------
     def _fb_photo(self, url: str, published: bool, message: str = "") -> str:
@@ -152,6 +162,15 @@ class MetaClient:
         photo = self._fb_photo(url, published=False)
         body = self._req("POST", f"{self.page_id}/photo_stories", self.page_token, photo_id=photo)
         return body.get("post_id") or body.get("id", "")
+
+
+def _when(t) -> Optional[datetime]:
+    """Graph API times come as ISO strings ("+0000") or unix seconds (stories, scheduled posts)."""
+    if t in (None, ""):
+        return None
+    if isinstance(t, (int, float)) or str(t).isdigit():
+        return datetime.fromtimestamp(int(t), tz=timezone.utc)
+    return datetime.fromisoformat(str(t).replace("+0000", "+00:00"))
 
 
 def _env(name: str) -> str:

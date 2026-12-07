@@ -40,8 +40,10 @@ class FakeMeta:
     def __init__(self, fail=(), existing=()):
         self.calls, self.fail, self.existing = [], set(fail), list(existing)
 
-    def recent_posts(self, platform, around, window_min=60, exclude=()):
-        return [e[1] for e in self.existing if e[0] == platform and e[1] not in exclude]
+    def recent_posts(self, platform, around, window_min=60, exclude=(), stories=False):
+        # existing: (platform, id) for a feed post, (platform, id, "story") for a story
+        return [e[1] for e in self.existing if e[0] == platform and e[1] not in exclude
+                and (len(e) > 2 and e[2] == "story") == stories]
 
     def __getattr__(self, name):
         def call(*a):
@@ -155,6 +157,21 @@ def test_instagram_story_and_facebook_story(client):
     assert ("GET", "PAGE", {"fields": "access_token"}) in http.reqs     # page token derived from system token
 
 
+def test_duplicate_check_reads_the_right_edges(client, monkeypatch):
+    c, http = client
+    around = datetime(2026, 12, 7, 6, 15, tzinfo=IST)
+    rows = {"IG/stories": [{"id": "s1", "timestamp": "2026-12-07T00:40:00+0000"}],
+            "PAGE/stories": [{"post_id": "PAGE_9", "creation_time": str(int(around.timestamp()) - 600)}],
+            "PAGE/posts": [], "PAGE/scheduled_posts": [{"id": "PAGE_7", "scheduled_publish_time": int(around.timestamp())}],
+            "IG/media": [{"id": "r1", "timestamp": "2026-12-07T00:31:00+0000"}]}
+    orig = c._req
+    monkeypatch.setattr(c, "_req", lambda m, p, t, **k: {"data": rows[p]} if p in rows else orig(m, p, t, **k))
+    assert c.recent_posts("instagram", around, stories=True) == ["s1"]
+    assert c.recent_posts("instagram", around) == ["r1"]
+    assert c.recent_posts("facebook", around, stories=True) == ["PAGE_9"]
+    assert c.recent_posts("facebook", around) == ["PAGE_7"]          # unix scheduled time no longer crashes
+
+
 def test_missing_credentials_fail_clearly(monkeypatch):
     monkeypatch.delenv("META_ACCESS_TOKEN", raising=False)
     with pytest.raises(meta_mod.MetaError, match="META_ACCESS_TOKEN"):
@@ -190,6 +207,21 @@ def test_slot_skipped_when_something_already_posted(env):
     assert any("already posted" in s and "17900000001" in s for s in r["skipped"])
     automation.publish_due(now=at(6, 20), client=m)                 # never retried later
     assert [c[0] for c in m.calls].count("ig_carousel") == 0
+
+
+def test_scheduled_feed_reel_does_not_block_the_story(env):
+    """Regression (7 Dec): a reel scheduled by hand at 6 AM made the 6:15 story skip on both platforms."""
+    m = FakeMeta(existing=[("instagram", "manual-reel"), ("facebook", "PAGE_manual-reel")])
+    r = automation.publish_due(now=at(6, 20), client=m)
+    assert "ig_story" in [c[0] for c in m.calls] and "fb_story" in [c[0] for c in m.calls]
+    assert not any("story_am" in s for s in r["skipped"])
+
+
+def test_story_already_up_still_blocks_the_story(env):
+    m = FakeMeta(existing=[("instagram", "manual-story", "story")])
+    r = automation.publish_due(now=at(6, 20), client=m)
+    assert "ig_story" not in [c[0] for c in m.calls] and "fb_story" in [c[0] for c in m.calls]
+    assert any("story_am → instagram" in s and "manual-story" in s for s in r["skipped"])
 
 
 def test_own_earlier_post_does_not_block_the_next_slot(env):
