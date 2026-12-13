@@ -8,6 +8,8 @@ the source of truth for *how*.
 [Decision log](#decision-log) and update the section it changes. Discussing in another
 tool? Ask it to write the decision as one log line (date · what · why) and add it
 here (Cowork can edit this file directly), or paste it into Claude Code.
+The claude.ai UpaySutra project can also edit this file through the Claude desktop app
+(folder `~/Documents/projects/UpaySutra-social-app`).
 
 Last updated: 2026-12-13
 
@@ -136,12 +138,77 @@ CTA instead.
 - Where a typeable link is needed: `upaysutra.com/get-app` (`/app` doesn't exist).
 - Facebook stories use the get-app page because Facebook rejects Play Store links there.
 
+## Business context and marketing strategy
+
+From the claude.ai "UpaySutra" project (owner + Claude acting as CMO). Use this to judge
+any content or growth change, not just the code.
+
+**The business**
+- UpaySutra connects users with verified astrologers by live chat or call. Astrologers are paid
+  per consultation, and UpaySutra keeps **50%** of consultation spend. Wallet recharge runs on Razorpay.
+- Android only, India only. Audience: **Hindi-speaking North India** (Rajasthan, MP, UP, Bihar),
+  mostly men 25–44 in boost delivery. Facebook and WhatsApp matter as much as Instagram.
+- First-consultation offer: **₹21 for 3 minutes** (since late Oct 2026; the earlier ₹1 first minute
+  brought users who left after a minute and never came back).
+- **Never mention prices or offers in organic posts.** Instagram flagged the ₹21 offer as possibly
+  misleading. Prices go only in paid ads.
+- Two co-founders, both with day jobs. An LLP registration is in progress.
+
+**Budget and priorities**
+- Marketing budget is tight: about ₹30k/month in total. A Meta App Promotion campaign (installs)
+  has run at ~₹500/day since 11 Oct 2026 and can't go higher.
+- Priority (Nov–Dec 2026): **page reach and followers first, installs second.**
+- Page boosts are separate from the install campaign. Baseline: ~₹1.4 per follower (see Experiments).
+
+**9 Dec 2026 review (CMO self-rating 4/10)**
+- The problem: daily reel reach is stuck **below ~2k**, and followers grow **only when boosted**.
+  The automation and accuracy are solid; the growth strategy was the weak part.
+- Diagnosis: panchang and rashifal are commodity content every astrology page posts, so few people
+  share them. Reels were one template. There was no weekly feedback loop, and boosts went to whatever
+  came next rather than proven winners.
+
+**Hard constraint: no real human faces (9 Dec)**
+- Astrologers **can't appear on camera**: most are tied to Astrotalk, Astrosage or Panditji. The
+  founders won't appear either ("out of question for now").
+- So the human feel has to come from voice, hands-only footage and real user questions, and reach has
+  to come from formats people share and comment on.
+- **Exception that works: HeyGen AI-avatar reels** (made by hand by the owner). They are the
+  best performers so far (16.6K boosted), so keep making them and favour them for boosts.
+  Guardrails: the avatar is the UpaySutra presenter, never claimed to be a real or named
+  astrologer, and makes no personal predictions. Turn on Meta's "AI info" label when posting
+  realistic AI video.
+
+**Content mix v2 direction (13 Dec)**
+The existing setup already covers part of this: the 6 Dec evening reels (Kyun?, Rashi swabhav,
+festival prep), "Kal ka din" moved to stories, and the 13 Dec looks and hook covers. What's still to add:
+1. **Share and tag CTAs.** End evergreen reels with "jis dost ki ye rashi hai use bhejo / tag karo"
+   in place of a plain follow CTA. Shares and saves drive reach to non-followers.
+2. **New evergreen formats.** Same rule for all: curated YAML, and the AI only phrases.
+   - **Rashi Jodi** (compatibility of 2 rashis, from classical element and lord relations). A carousel
+     needs no voice, so it can fill a Tue or Thu 8 PM slot without voice cost.
+   - **Ye galti mat karna / Myth vs Fact**: common do's and don'ts. This can extend `Kyun?`.
+   - **Weekday upay** (e.g. Hanuman on Tue, Shani on Sat) as 8–12 s reels.
+   - **Comment-bait**, 6–10 s: "apni rashi / janam ka din comment karo". Then a **Comment Answers**
+     reel a few days later (phase 2: Graph API pulls comments, Claude drafts, the owner approves).
+   - **Aapne Poocha** (weekly): one real, anonymised app question with consent. Unique content
+     competitors can't copy. Depends on someone supplying a question each week (open item).
+3. **Length.** Share formats run 7–15 s with the hook on screen from frame 0, ≤6 words. Nothing
+   over ~35–45 s. If watch time drops, cut the Panchang "meaning" line.
+4. **Weekly per-format scorecard** in the Saturday build email, pulled from Graph API Insights per post:
+   reach, non-follower reach %, shares, saves, comments, average watch time, 3 s hold, follows.
+5. **Boost rule:** boost only the week's top post by shares + saves (evergreen first). Never boost on schedule.
+6. **Kill rule:** after 3 weeks, drop the weakest format or series and give its slot to the best one.
+- The owner confirmed (13 Dec) that the curated content so far is fine. **No separate astrologer
+  review step is needed** for new curated lists; keep the same care as `evening_reels.yaml`.
+- Planned alongside, not code: try a few paid micro-creators (Hindi astrology/spiritual,
+  10–50k followers, ~₹1–3k per reel, IG collab posts). Their faces, our brand.
+
 ## Experiments running
 
 - **Reels test, 5–19 Nov 2026: reels won.** Started because reach was ~8–10 people, all followers.
   IG grid on 7 Dec: festival/vrat-day morning reels 1,270–1,520 views (Kalashtami 1 Dec reached
   1,271 before any boost); ordinary weekday-deity reel 171, Utpanna Ekadashi 385; "Kal ka din"
-  image feed posts 7–32. Owner's own on-camera reels do best (16.6K boosted, 1,522, 240).
+  image feed posts 7–32. Owner's hand-made **HeyGen AI-avatar reels** do best (16.6K boosted, 1,522, 240).
   Still to check: watch time on ~45 s Panchang reels vs. shorter ones; if people drop off,
   cut the "meaning" line on Panchang days.
 - **Ordinary-day reels are the weak spot** (~170 views vs ~1,300 on festival days). Give the weekly
@@ -192,6 +259,11 @@ CTA instead.
 - [ ] After ~3 weeks of the new looks and covers (early Jan), compare ordinary-day and Kyun reel views
       with the 13 Dec baseline (label covers ~170, Kyun 144–154, hook covers 760–1,250).
 - [ ] Review the 16 "Kyun?" points and 12 rashi traits in `config/evening_reels.yaml`.
+- [ ] **Content mix v2** (see Business context and marketing strategy): add share/tag CTAs, then
+      the weekly Insights scorecard in the Saturday email, then the new formats (Rashi Jodi carousel,
+      weekday upay, comment-bait). Comment Answers and Aapne Poocha come in phase 2.
+- [ ] Aapne Poocha: confirm who supplies 1 anonymised app question a week (with user consent).
+- [ ] Record per-boost numbers (spend, viewers, follows, ₹/follower) here after each boost.
 
 ## Costs and services
 
@@ -230,5 +302,11 @@ CTA instead.
 - 2026-12-07 · Duplicate check compares stories with stories and feed posts with feed posts · a monthly reel scheduled by hand at 6 AM made the 6:15 story skip on both platforms
 - 2026-12-07 · Sarvam audio is fine for commercial reels · support's reply points to their commercial-licensing page: TTS API output generated on our account with credits used carries a perpetual production license
 - 2026-12-07 · Reels test closed: reels stay the feed format · festival-day reels reach ~1,300 vs ~10 for carousels; Kal ka din images got 7–32
-- 2026-12-07 · Boost baseline ₹1.4 per follower; spend boosts on reels that already perform, preferably on-camera · 138 follows for ₹188 and the boosted reel grew to 16.6K
+- 2026-12-07 · Boost baseline ₹1.4 per follower; spend boosts on reels that already perform, preferably the HeyGen avatar reels · 138 follows for ₹188 and the boosted reel grew to 16.6K
+- 2026-12-09 · CMO review: reach stuck below ~2k/reel and followers only grow on boosts; shift from commodity panchang toward shareable, comment-driven evergreen formats with a weekly per-format scorecard · automation is solid, growth strategy was the gap
+- 2026-12-09 · No real human faces (astrologers or founders) · astrologers are tied to Astrotalk/Astrosage/Panditji; founders won't appear
 - 2026-12-13 · Each reel series gets its own background look and a coloured series badge on the cover; ordinary-day label covers rejected; stronger motion with text animating in · the grid was one mandala; label covers got ~170 views vs 760–1,250 for hook covers on the same background
+- 2026-12-13 · Content mix v2 direction agreed: share/tag CTAs, Rashi Jodi, weekday upay, comment-bait + answers, Aapne Poocha, 7–15 s share formats, boost only weekly winners, kill the weakest format after 3 weeks · shares, saves and comments are what reach non-followers
+- 2026-12-13 · No separate astrologer review for curated lists · owner says the curated content so far is fine
+- 2026-12-13 · HeyGen AI-avatar reels stay in the mix and are the first choice for boosts (presenter, not a claimed astrologer; AI label on) · they are the best performers so far (16.6K boosted); "faceless" means no real human faces
+- 2026-12-13 · No prices or offers in organic posts · Instagram flagged the ₹21 offer as possibly misleading
