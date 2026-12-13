@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional
 
-from postgen import backgrounds
+from postgen import backgrounds, names
 from postgen.captions import CaptionError, CaptionWriter
 from postgen.checks import check_calendar
 from postgen.config import DATA_DIR, OUTPUT_DIR, load_yaml, location_from_env
@@ -230,7 +230,9 @@ def cmd_render(args):
             f.unlink()
     jobs, notes = [], []
     if cap:
-        choice = lib.choose(args.date, cap["tag"], cap["slug"], cap["priority"])
+        bg_tag = backgrounds.background_tag(cap["tag"], cap["slug"], day.weekday)
+        choice = lib.choose(args.date, bg_tag, cap["slug"], cap["priority"],
+                            fallback=(backgrounds.deity_tag(day.weekday),))
         notes.append(f"6 AM background: {choice.path.relative_to(backgrounds.BACKGROUNDS_DIR)} ({choice.status})")
         post = _fresh(out / SLOTS["post_am"])
         # Files are numbered in posting order: 1 panchang, 2..4 rashis, 5 app slide.
@@ -291,8 +293,10 @@ def cmd_reel(args):
 
 
 def _render_reel(day, bg: Path, lines, out: Path, cfg: dict, kicker: str, rashi_kicker: str,
-                 dated: bool = True) -> float:
-    """Slides + voice for each line → out/reel.mp4 and out/cover.png. Returns the length in seconds."""
+                 dated: bool = True, badge: str = "", series: str = "", glyph: str = "") -> float:
+    """Slides + voice for each line → out/reel.mp4 and out/cover.png. Returns the length in seconds.
+    Each slide is rendered as three layers (background, logo, text) so the video can move them;
+    the cover is the full hook slide with its series badge."""
     import shutil
     import tempfile
     from postgen import reel, render
@@ -302,20 +306,44 @@ def _render_reel(day, bg: Path, lines, out: Path, cfg: dict, kicker: str, rashi_
         for i, ln in enumerate(lines):
             first, last = i == 0, i == len(lines) - 1
             k = rashi_kicker if ln.rashi else "" if first or last else kicker
-            html = render.reel_frame_html(day, bg, ln.show, kicker=k, hook=first, cta=last, rashi=ln.rashi,
-                                          dated=dated)
-            jobs.append((html, tmp / f"f{i}.png", render.STORY))
+            kw = dict(kicker=k, hook=first, cta=last, rashi=ln.rashi, dated=dated, series=series,
+                      badge=badge if first else "", glyph=glyph if first else "")
+            for layer in render.REEL_LAYERS:
+                jobs.append((render.reel_frame_html(day, bg, ln.show, layer=layer, **kw),
+                             tmp / f"f{i}_{layer}.png", render.STORY, layer != "bg"))
+            if first:
+                jobs.append((render.reel_frame_html(day, bg, ln.show, **kw), tmp / "cover.png", render.STORY))
         render.to_png(jobs)
         total = 0.0
         for i, ln in enumerate(lines):
             a = reel.tts(ln.say, tmp / f"a{i}.mp3", cfg)
             secs = reel.media_seconds(a) + cfg["pause_seconds"]
-            reel.segment(tmp / f"f{i}.png", a, secs, tmp / f"s{i}.mp4", cfg["fps"])
+            layers = tuple(tmp / f"f{i}_{layer}.png" for layer in render.REEL_LAYERS)
+            reel.segment(layers, a, secs, tmp / f"s{i}.mp4", cfg["fps"], index=i)
             segs.append(tmp / f"s{i}.mp4")
             total += secs
         reel.concat(segs, out / "reel.mp4")
-        shutil.copy(tmp / "f0.png", out / "cover.png")
+        shutil.copy(tmp / "cover.png", out / "cover.png")
     return total
+
+
+def morning_badge(cap: dict) -> tuple[str, str]:
+    """(badge, series) for the 6 AM reel cover. Panchang days list the day's rashis: a viewer
+    sees their own rashi on the grid (the owner's 'साढ़ेसाती मेष · मीन · कुंभ' reel got 1,525)."""
+    if cap["kind"] == "panchang":
+        rashis = [sl["name_hi"] for sl in cap.get("rashifal_slides") or []]
+        return " · ".join(["आज का राशिफल", *rashis]), "panchang"
+    return "आज का उपाय", "festival"
+
+
+def evening_badge(p: dict) -> tuple[str, str, str]:
+    """(badge, series, glyph) for the 8 PM reel cover."""
+    if p["series"] == "kyun":
+        return "क्यों? · असली वजह", "kyun", ""
+    if p["series"] == "rashi":
+        return f"राशि स्वभाव · {p['name_hi']}", "rashi", p["symbol"]
+    fd = date.fromisoformat(p["festival_date"])
+    return f"{p['name_hi']} · {fd.day} {names.GREG_MONTH_HI[fd.month - 1]}", "prep", ""
 
 
 def evening_plan(d: date) -> Optional[dict]:
@@ -337,14 +365,16 @@ def build_evening_reel(d: date, p: dict) -> Path:
     from postgen import evening_reel
     day = PanchangSource(location_from_env()).day(d)
     lib = backgrounds.Library(qa=_image_qa())
-    bg = lib.choose(d, p["tag"], p["id"], 3, slot="reel_pm").path
+    bg = lib.choose(d, p.get("bg") or p["tag"], p["id"], 3, slot="reel_pm", fallback=(p["tag"],)).path
     writer = evening_reel.EveningReelWriter(CaptionWriter())
     lines, caption, _ = writer.script(p)
     cfg = load_yaml("settings")["reels"]
     out = day_folder(d, day.weekday) / evening_reel.FOLDER
     out.mkdir(parents=True, exist_ok=True)
     kicker = {"kyun": "क्यों?", "rashi": "राशि स्वभाव", "prep": p.get("name_hi", "")}[p["series"]]
-    total = _render_reel(day, bg, lines, out, cfg, kicker, rashi_kicker="राशि स्वभाव", dated=False)
+    badge, series, glyph = evening_badge(p)
+    total = _render_reel(day, bg, lines, out, cfg, kicker, rashi_kicker="राशि स्वभाव", dated=False,
+                         badge=badge, series=series, glyph=glyph)
     (out / "script.json").write_text(json.dumps([ln.__dict__ for ln in lines], ensure_ascii=False, indent=2),
                                      encoding="utf-8")
     (out / "plan.json").write_text(json.dumps(p, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -377,14 +407,17 @@ def build_reel(d: date, start: date) -> Path:
         raise RuntimeError(f"no 6 AM caption for {d}")
     day = PanchangSource(location_from_env()).day(d)
     lib = backgrounds.Library(qa=_image_qa())
-    bg = lib.assigned(cap["tag"], d) or lib.choose(d, cap["tag"], cap["slug"], cap["priority"]).path
+    bg_tag = backgrounds.background_tag(cap["tag"], cap["slug"], day.weekday)
+    bg = lib.assigned(bg_tag, d) or lib.choose(d, bg_tag, cap["slug"], cap["priority"],
+                                               fallback=(backgrounds.deity_tag(day.weekday),)).path
     writer = reel.ReelWriter(CaptionWriter())
     lines, usage = writer.script(day, cap, recent=reel.recent_lines(d, OUTPUT_DIR))
     cfg = writer.cfg
     out = day_folder(d, day.weekday) / "1_reel_6AM"
     out.mkdir(parents=True, exist_ok=True)
     kicker = cap["image_headline"]
-    total = _render_reel(day, bg, lines, out, cfg, kicker, rashi_kicker="आज का राशिफल")
+    badge, series = morning_badge(cap)
+    total = _render_reel(day, bg, lines, out, cfg, kicker, rashi_kicker="आज का राशिफल", badge=badge, series=series)
     (out / "script.json").write_text(json.dumps([ln.__dict__ for ln in lines], ensure_ascii=False, indent=2),
                                      encoding="utf-8")
     post = out.parent / "1_post_6AM"                 # same captions as the 6 AM post (already rendered)

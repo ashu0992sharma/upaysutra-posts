@@ -9,7 +9,7 @@ the source of truth for *how*.
 tool? Ask it to write the decision as one log line (date · what · why) and add it
 here (Cowork can edit this file directly), or paste it into Claude Code.
 
-Last updated: 2026-12-07
+Last updated: 2026-12-13
 
 ---
 
@@ -114,6 +114,18 @@ CTA instead.
   (`occasions.yaml` → `themes_hi`), rotate the hook style, see the last 4 same-weekday reels
   and must not reuse their opening; stock phrases in `reels.overused` are rejected. The spoken
   timing alternates Rahu Kaal / Abhijit. Before this, every Saturday reel opened the same way.
+- **Distinct looks and hook covers (from 13 Dec).** The grid was mostly one golden mandala and
+  label covers ("बुधवार, गणेश जी का दिन": ~170 views) while hook covers on the same background got
+  760–1,250. Now:
+  - Each series has its own background library and colour mood: ordinary days use a daylight look
+    per weekday (`day-*`), Kyun? shows the actual object close up (`kyun-<id>`), Rashi swabhav its
+    tattva (`tattva-*`). Subjects in `subjects.yaml`, looks in `style.yaml` → `tag_looks`. The
+    mandala (`cosmic`) is only the last fallback; an empty new library first falls back to the deity's images.
+  - The hook slide is the cover: it carries a coloured series badge (Panchang days list the day's
+    3 rashis, like the owner's साढ़ेसाती reel). Ordinary-day covers that are just a label are rejected;
+    Kyun covers must be a question, Rashi covers must name the rashi.
+  - Motion: the background pushes in hard on the hook, then alternates pull-out and drift; each line
+    rises and fades in with the voice. The hook text is visible from the first frame.
 - **Planned switch to Sarvam AI** (`bulbul:v4-flash`, speaker `anand_hi_documentary`) once the paid
   ElevenLabs plan ends (4 Jan 2027); the Sat 9 Jan build is the first that must use it. Picked in a side-by-side test (samples in
   `output/_data/reel_samples/sarvam/`); about ₹35/month vs ~₹510.
@@ -173,6 +185,11 @@ CTA instead.
 
 - [ ] **Update the GitHub secret `ANTHROPIC_API_KEY`** (the old key was disabled; on 6 Dec it still
       showed 30 Oct). The 5 Dec build made 0 posts because of it; 7–13 Dec was built locally.
+- [ ] **Top up Gemini prepaid credits** (AI Studio → project billing). Every image generation has failed
+      with 402 since at least 6 Dec, so no new backgrounds were made and posts fell back to reused/mandala
+      images. The new per-series looks (13 Dec) need ~40 new images (~$2 plus review) before they appear.
+- [ ] After ~3 weeks of the new looks and covers (early Jan), compare ordinary-day and Kyun reel views
+      with the 13 Dec baseline (label covers ~170, Kyun 144–154, hook covers 760–1,250).
 - [ ] Review the 16 "Kyun?" points and 12 rashi traits in `config/evening_reels.yaml`.
 
 ## Costs and services
@@ -213,3 +230,4 @@ CTA instead.
 - 2026-12-07 · Sarvam audio is fine for commercial reels · support's reply points to their commercial-licensing page: TTS API output generated on our account with credits used carries a perpetual production license
 - 2026-12-07 · Reels test closed: reels stay the feed format · festival-day reels reach ~1,300 vs ~10 for carousels; Kal ka din images got 7–32
 - 2026-12-07 · Boost baseline ₹1.4 per follower; spend boosts on reels that already perform, preferably on-camera · 138 follows for ₹188 and the boosted reel grew to 16.6K
+- 2026-12-13 · Each reel series gets its own background look and a coloured series badge on the cover; ordinary-day label covers rejected; stronger motion with text animating in · the grid was one mandala; label covers got ~170 views vs 760–1,250 for hook covers on the same background

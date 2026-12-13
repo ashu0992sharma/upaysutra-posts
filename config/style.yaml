@@ -36,3 +36,23 @@ looks:
   ahoi-ashtami: "early evening twilight, the first stars appearing, dusky violet sky and warm clay tones"
   govardhan-puja: "bright morning light in a village courtyard, green and earthy tones, fresh flowers"
   bhai-dooj: "warm afternoon light in a decorated home, rangoli colours, brass and marigold"
+
+# Per-series looks, keyed by background tag (or a tag's prefix: "kyun" covers every kyun-* tag).
+# They replace master_style so the grid isn't all saffron-on-indigo; tag_look_base keeps them
+# in one painterly family. Festival `looks` above still win for festival images.
+tag_look_base: "Indian devotional art, rich painterly digital illustration, reverent and premium, never kitsch."
+tag_looks:
+  day-mon: "fresh early-morning daylight, white marble and pale sky-blue, cool calm tones, soft sun rays; no night sky"
+  day-tue: "bright clear morning, vivid saffron and deep temple red against a warm cream sky"
+  day-wed: "bright fresh daylight, leafy green, cream and soft gold tones"
+  day-thu: "soft golden morning light, buttery yellow and cream tones"
+  day-fri: "soft pastel pink and pearl white, gentle diffused daylight, delicate and graceful"
+  day-sat: "dusky blue-grey evening, slate and steel tones lit by one warm flame; no stars, no moon"
+  day-sun: "vivid orange-gold sunrise, glowing river reflections, warm and energetic"
+  tattva-agni: "deep crimson and ember orange, dramatic warm firelight against dark smoke"
+  tattva-prithvi: "earthy olive green and terracotta, soft overcast morning light"
+  tattva-vayu: "airy pale sky blue and white, bright breezy daylight, a sense of movement"
+  tattva-jal: "teal and aquamarine, cool shimmering reflections on water, calm and deep"
+  kyun: "bright soft morning daylight, a close-up still life with shallow depth of field, clean cream, white marble and natural wood surroundings, fresh and airy; no night sky, no indigo"
+  kyun-peepal-diya: "warm dusk, violet and amber sky, the glowing flame lighting the leaves, close-up still life"
+  kyun-shani-tel: "dim warm lamplight on dark slate stone, close-up still life with shallow depth of field"

@@ -92,6 +92,10 @@ For each line give:
 - say: what the voice says. Natural spoken Hindi, short sentences, no English words except names.
 - show: 2–6 word on-screen version of the same line (max 34 characters), Devanagari.
 
+hook.show is also the reel's COVER on the profile grid, so it must give a reason to tap:
+- Festival or vrat day: start with the observance's name, then why it matters to the viewer (e.g. "आज कालाष्टमी — भय से मुक्ति का दिन").
+- Ordinary day: never a label like "बुधवार, गणेश जी का दिन" or "आज शनिवार है". Instead ask the viewer a question, speak to them ("आप", "आपके"), or name one simple thing they'll get (e.g. "गणेश जी का एक आसान उपाय", "दूर्वा चढ़ाते समय ये याद रखें").
+
 Never mention a time, date, number of minutes, "follow", the app, or a link: the app adds the timing line and the closing line itself."""
 
 
@@ -111,6 +115,21 @@ def recent_lines(d: date, output_dir: Path, weeks: int = 4) -> list[str]:
 
 def _opening(text: str, n: int = 4) -> str:
     return " ".join(re.sub(r"[^\wऀ-ॿ ]", " ", text).split()[:n])
+
+
+LABEL_END = re.compile(r"(?:का|की)\s+(?:दिन|वार)\s*[।!.🙏]*\s*$")
+
+
+def label_cover(show: str, weekday: str) -> Optional[str]:
+    """Why an ordinary-day cover is just a label ('बुधवार, गणेश जी का दिन'), or None if it's a hook.
+    Label covers got ~170 views vs ~760–1,150 for themed hooks (Dec 2026 grid)."""
+    text = show.strip()
+    if LABEL_END.search(text):
+        return "is a label ending in 'का दिन'"
+    wd = names.WEEKDAY_HI[weekday]
+    if re.match(rf"^(?:आज\s+)?{wd}\s*[,،—–-]", text) or re.fullmatch(rf"(?:आज\s+)?{wd}(?:\s+है)?\s*[।!]?", text):
+        return f"just names the weekday ({wd})"
+    return None
 
 
 class ReelLine(BaseModel):
@@ -184,6 +203,9 @@ class ReelWriter:
             for phrase in self.cfg.get("overused", []):
                 if phrase in s[k]["say"]:
                     probs.append(f"{k}: '{phrase}' is overused in past reels; say it differently")
+        if cap.get("kind") == "panchang" and (why := label_cover(s["hook"]["show"], day.weekday)):
+            probs.append(f"hook show '{s['hook']['show']}' {why}; it is the cover, so ask the viewer something "
+                         "or name the one useful thing they'll get")
         hook_open = _opening(s["hook"]["say"])
         if any(_opening(r) == hook_open for r in self.recent):
             probs.append(f"hook starts like a recent reel ('{hook_open}…'); open differently")
@@ -252,14 +274,38 @@ def media_seconds(path: Path) -> float:
     return int(h) * 3600 + int(mi) * 60 + float(s)
 
 
-def segment(frame: Path, audio: Path, seconds: float, out: Path, fps: int = 30):
-    """One slide: slow push-in on the still, fade in/out, its spoken line underneath."""
+def motion(i: int, n: int) -> tuple[str, str, str]:
+    """zoompan z/x/y for slide i over n frames. The hook pushes in hard (the first second decides
+    whether a viewer stays); later slides alternate a gentle pull-out and a sideways drift."""
+    centre_x, centre_y = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
+    if i == 0:
+        return f"1+0.16*on/{n}", centre_x, centre_y
+    if i % 2:
+        return "1.10", f"(iw-iw/zoom)*(0.15+0.7*on/{n})", centre_y
+    return f"1.12-0.10*on/{n}", centre_x, centre_y
+
+
+def segment(layers: tuple, audio: Path, seconds: float, out: Path, fps: int = 30, index: int = 1):
+    """One slide. layers = (background, chrome, text) PNGs: the background moves (see motion), the
+    logo stays put, and the line rises and fades in as the voice starts. Its spoken line underneath."""
+    bg, chrome, text = layers
     n = max(1, round(seconds * fps))
-    vf = (f"scale=2160:3840,zoompan=z='min(zoom+0.0007,1.07)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-          f":d={n}:s=1080x1920:fps={fps},fade=t=in:st=0:d=0.25,fade=t=out:st={max(0, seconds - 0.3):.2f}:d=0.3,"
-          f"format=yuv420p")
-    cmd = [ffmpeg(), "-y", "-loglevel", "error", "-i", str(frame), "-i", str(audio),
-           "-filter_complex", f"[0:v]{vf}[v];[1:a]apad,atrim=0:{seconds:.3f},aresample=44100[a]",
+    z, x, y = motion(index, n)
+    hook = index == 0
+    # The hook is fully visible from frame one (it's what the feed shows first) and only settles
+    # into place; later lines fade and rise in as the voice starts.
+    t0, td, rise = (0.0, 0.3, 24) if hook else (0.08, 0.35, 60)
+    rise_y = f"if(lt(t,{t0}),{rise},if(lt(t,{t0 + td}),{rise}*(1-(t-{t0})/{td}),0))"
+    fade_in = "" if hook else "fade=t=in:st=0:d=0.2,"               # no black first frame on the hook
+    graph = (f"[0:v]scale=2160:3840,zoompan=z='{z}':x='{x}':y='{y}':d={n}:s=1080x1920:fps={fps},setsar=1[bg];"
+             f"[2:v]format=rgba{'' if hook else f',fade=t=in:st={t0}:d={td}:alpha=1'}[tx];"
+             f"[bg][1:v]overlay=0:0[b2];"
+             f"[b2][tx]overlay=x=0:y='{rise_y}':eval=frame,"
+             f"{fade_in}fade=t=out:st={max(0, seconds - 0.3):.2f}:d=0.3,format=yuv420p[v];"
+             f"[3:a]apad,atrim=0:{seconds:.3f},aresample=44100[a]")
+    still = ["-loop", "1", "-framerate", str(fps), "-t", f"{seconds:.3f}", "-i"]
+    cmd = [ffmpeg(), "-y", "-loglevel", "error", "-i", str(bg), *still, str(chrome), *still, str(text),
+           "-i", str(audio), "-filter_complex", graph,
            "-map", "[v]", "-map", "[a]", "-t", f"{seconds:.3f}", "-r", str(fps),
            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-g", str(fps * 2),   # IG: keyframe every 2–5 s
            "-c:a", "aac", "-b:a", "128k", "-ar", "48000", str(out)]

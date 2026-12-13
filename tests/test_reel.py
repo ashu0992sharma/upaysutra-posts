@@ -53,3 +53,26 @@ def test_panchang_reel_reads_each_rashi_from_the_carousel_slides():
     assert ln.say == "मेष राशि — शुभ। आज धैर्य से काम लें, दिन संतुलित रहेगा।"
     assert ln.show == slides[0]["text_hi"] and ln.rashi == slides[0] and ln.source == "code"
     assert reel.rashi_lines({}) == []
+
+
+def test_ordinary_day_cover_must_not_be_a_label():
+    from postgen.reel import label_cover
+    for label in ["बुधवार, गणेश जी का दिन", "शनिवार, शनि देव का दिन", "आज बुधवार है", "बुधवार — गणेश जी", "सूर्य देव का दिन!"]:
+        assert label_cover(label, "Wednesday" if "बुध" in label else "Saturday"), label
+    for hook in ["गणेश जी का एक आसान उपाय", "क्या आप दूर्वा ऐसे चढ़ाते हैं?", "नए काम से पहले", "श्री सूक्त की सुंदर बात"]:
+        assert label_cover(hook, "Wednesday") is None, hook
+
+
+def test_label_cover_is_rejected_only_on_panchang_days():
+    w = ReelWriter(_Base())
+    label = _script(hook={"say": "आज गणेश जी का दिन है।", "show": "बुधवार, गणेश जी का दिन"})
+    day = _Day()
+    day.weekday = "Wednesday"
+    assert any("cover" in p for p in w.problems(label, day, {"kind": "panchang"}))
+    assert not any("cover" in p for p in w.problems(label, day, {"kind": "occasion"}))
+
+
+def test_reel_motion_differs_by_slide():
+    from postgen.reel import motion
+    assert motion(0, 90)[0] == "1+0.16*on/90"              # hook pushes in
+    assert motion(1, 90)[1] != motion(2, 90)[1]            # drift vs pull-out

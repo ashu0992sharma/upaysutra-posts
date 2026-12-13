@@ -20,6 +20,7 @@ from postgen.config import BACKGROUNDS_DIR, STATE_DIR, load_yaml
 
 WIDTH, HEIGHT = 1080, 1350
 TAGS = ["vishnu", "shiv", "lakshmi", "ganesh", "hanuman", "durga", "surya", "moon_full", "moon_new", "diya", "cosmic"]
+# Per-series tags (day-*, tattva-*, kyun-*) are filled on first use; see subjects.yaml.
 REJECTED_DIR = BACKGROUNDS_DIR / "_rejected"
 USED_FILE = STATE_DIR / "used_backgrounds.json"
 LOG_FILE = STATE_DIR / "generation_log.jsonl"
@@ -113,11 +114,33 @@ def build_prompt(tag: str, occasion_slug: Optional[str] = None, variation: int =
     style = load_yaml("style")
     subject = subject_for(tag, occasion_slug)
     look = (style.get("looks") or {}).get(occasion_slug or "")
+    if not look and (tl := tag_look(tag, style)):
+        look = f"{style.get('tag_look_base', '').strip()} {tl.strip()}".strip()
     parts = [look.strip() if look else style["master_style"].strip(), f"Subject: {subject}."]
     if style.get("variations"):
         parts.append(style["variations"][variation % len(style["variations"])])
     parts += [style["composition"].strip(), "Avoid: " + style["negative"].strip()]
     return " ".join(parts)
+
+
+def tag_look(tag: str, style: dict) -> Optional[str]:
+    """A series' own look: by exact tag, else by its prefix (kyun-tilak → kyun)."""
+    looks = style.get("tag_looks") or {}
+    return looks.get(tag) or looks.get(tag.split("-")[0])
+
+
+def panchang_tag(weekday: str) -> str:
+    """Background tag for an ordinary (Panchang) day: that weekday's own daylight look."""
+    return load_yaml("occasions")["weekdays"][weekday].get("panchang_bg", "cosmic")
+
+
+def deity_tag(weekday: str) -> str:
+    return load_yaml("occasions")["weekdays"][weekday]["tag"]
+
+
+def background_tag(tag: str, slug: str, weekday: str) -> str:
+    """Which library a morning post draws from. Panchang days no longer use the shared mandala."""
+    return panchang_tag(weekday) if slug == "aaj-ka-panchang" else tag
 
 
 def fingerprint(img: Image.Image) -> int:
@@ -322,7 +345,8 @@ class Library:
                 return p
         return None
 
-    def choose(self, on: date, tag: str, occasion_slug: str, priority: int, slot: Optional[str] = None) -> Choice:
+    def choose(self, on: date, tag: str, occasion_slug: str, priority: int, slot: Optional[str] = None,
+               fallback: tuple = ()) -> Choice:
         """Pick (and mark used) a background for a post on `on` (`slot` tells the
         morning and evening posts apart). Re-running for the same post returns the
         same image and never re-generates."""
@@ -342,8 +366,9 @@ class Library:
             if free:
                 pick = min(free, key=lambda p: (self._last_used(p), p.name))
                 return self._take(pick, on, "reused", slot=slot)
-        # fallback: ignore the reuse window, then fall back to cosmic, then a plain gradient
-        for t in [tag, "cosmic"]:
+        # fallback: ignore the reuse window, then the given related tags (e.g. the deity's own images
+        # for a new series tag whose library is still empty), then cosmic, then a plain gradient
+        for t in dict.fromkeys([tag, *fallback, "cosmic"]):
             imgs = self.images(t)
             if imgs:
                 pick = min(imgs, key=lambda p: (self._last_used(p), p.name))

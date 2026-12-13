@@ -14,6 +14,38 @@ subjects:
   # symbols are drawn by our templates instead, so they're always correct.
   cosmic:    "a softly glowing golden geometric mandala made only of circles, lotus petals and fine lines (no symbols, no animals, no figures), floating in a deep indigo night sky with a crescent moon and a few constellations drawn as simple dots joined by thin lines"
 
+# Per-series backgrounds (Dec 2026): so reels stop sharing the one mandala. Each tag below has
+# its own look in style.yaml (tag_looks). Weekday tags: ordinary-day morning posts and reels.
+  day-mon: "a black stone Shivling in a sunlit white marble temple, fresh bel leaves and white flowers, a copper lota with drops of water"
+  day-tue: "a saffron-red temple flag on a stone temple spire, a mace (gada) resting on the steps, marigold and red flowers"
+  day-wed: "a plate of modak, bundles of durva grass and red hibiscus on a green banana leaf, a small brass lamp"
+  day-thu: "yellow marigolds, a banana plant and a brass plate of chana dal and turmeric, a few tulsi leaves"
+  day-fri: "a pink lotus floating in a brass urli of water and rose petals, a small heap of silver coins, one lit diya"
+  day-sat: "a clay lamp of mustard oil burning at the roots of an old peepal tree, black sesame seeds on a leaf"
+  day-sun: "a copper lota pouring a glittering stream of water as arghya toward the rising sun over a river ghat"
+# Rashi swabhav reels: one per tattva (the rashi symbol itself is drawn by our template).
+  tattva-agni:    "a sacred havan kund with bright dancing flames and glowing embers, sparks rising, a brass ghee spoon"
+  tattva-prithvi: "fertile terraced green fields and one old banyan tree, a clay pot of sprouting seeds in the foreground"
+  tattva-vayu:    "saffron temple flags streaming in the wind on a hilltop, swirling clouds, a few birds in flight, drifting feathers"
+  tattva-jal:     "a calm sacred river with pink lotus flowers and gentle ripples, water pouring from a brass kalash"
+# "Kyun?" reels: the actual object the question is about, close up.
+  kyun-shani-tel:       "a small iron diya filled with mustard oil burning beside black sesame seeds, a dark stone and blue aparajita flowers"
+  kyun-tulsi-todna:     "a lush tulsi plant in a decorated terracotta pot, fresh tulsi leaves with dew drops, a small brass lota beside it"
+  kyun-bel-patra:       "fresh three-leaf bel patra stacked on a brass plate beside a small Shivling, drops of water"
+  kyun-durva:           "bundles of fresh durva grass tied with red thread on a banana leaf, red hibiscus and a single modak"
+  kyun-shankh:          "a polished white shankh (conch) with golden bands resting on red silk, a small brass bell and flower petals"
+  kyun-hanuman-sindoor: "a brass bowl of bright orange sindoor with a small oil lamp, red flowers and a saffron flag on a temple step"
+  kyun-surya-arghya:    "a copper lota pouring a glittering stream of water toward the rising sun, red flowers floating in the water"
+  kyun-ekadashi-chawal: "a brass bowl of uncooked rice set aside, beside tulsi leaves, fruits and a lit diya on a clean cloth"
+  kyun-kalash-nariyal:  "a brass kalash with five mango leaves and a coconut wrapped in red cloth on top, rice grains and roli"
+  kyun-parikrama:       "a small stone shrine seen from above, a circular path of marigold petals around it in a temple courtyard"
+  kyun-kalawa:          "a red and yellow sacred thread (kalawa) coiled on a brass plate with roli, rice grains and a lit diya"
+  kyun-peepal-diya:     "a clay diya glowing at the roots of a huge old peepal tree, heart-shaped leaves"
+  kyun-tilak:           "small brass bowls of sandalwood paste, kumkum and haldi, a silver tilak stick and tulsi leaves"
+  kyun-mandir-ghanti:   "a large polished brass temple bell hanging in a carved stone temple doorway, marigold garlands"
+  kyun-shiv-jal:        "a thin stream of water pouring from a copper lota onto a black Shivling with bel leaves, close up"
+  kyun-guruvar-peela:   "yellow marigolds, chana dal and turmeric in brass bowls on a yellow cloth, a banana leaf"
+
 # Festival-specific subjects, keyed by occasion slug. Missing → tag subject.
 occasions:
   choti-diwali:      "a row of small clay diyas on a doorstep step, a brass lamp and rangoli dots, a small sweet plate with a few laddoos"

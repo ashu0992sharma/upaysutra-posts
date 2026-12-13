@@ -223,3 +223,18 @@ def test_distinct_pictures_are_not_flagged():
     ImageDraw.Draw(b).rectangle([0, 0, 399, 249], fill=(240, 200, 60))   # very different layout
     assert bg.fingerprint(a) != bg.fingerprint(b)
     assert bin(bg.fingerprint(a) ^ bg.fingerprint(b)).count("1") > bg.NEAR_DUPLICATE_BITS
+
+
+def test_panchang_days_use_their_weekday_look_not_the_mandala():
+    from postgen.backgrounds import background_tag, build_prompt
+    assert background_tag("cosmic", "aaj-ka-panchang", "Wednesday") == "day-wed"
+    assert background_tag("shiv", "kalashtami", "Wednesday") == "shiv"
+    assert "leafy green" in build_prompt("day-wed")
+
+
+def test_empty_series_library_falls_back_to_related_tag_before_cosmic(lib_factory):
+    lib = lib_factory(FakeProvider())
+    lib.bootstrap(["cosmic", "ganesh"], 1, report=lambda m: None)
+    lib._providers = [FakeProvider(fail=99)]
+    c = lib.choose(date(2026, 12, 16), "day-wed", "aaj-ka-panchang", 3, fallback=("ganesh",))
+    assert c.status == "fallback" and c.path.parent.name == "ganesh"

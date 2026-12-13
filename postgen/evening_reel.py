@@ -60,7 +60,20 @@ def plan(d: date, occasion_on) -> Optional[dict]:
     if not slot:
         return None
     series, topic = slot
-    return {"series": series, "tag": topic.get("tag", "cosmic"), **topic}
+    return {"series": series, "tag": topic.get("tag", "cosmic"), "bg": background_for(series, topic), **topic}
+
+
+TATTVA = {"अग्नि": "agni", "पृथ्वी": "prithvi", "वायु": "vayu", "जल": "jal"}
+
+
+def background_for(series: str, topic: dict) -> str:
+    """Each series has its own look: Kyun shows the object itself, Rashi swabhav its tattva.
+    (`tag` stays the topic's deity tag, used for hashtags.)"""
+    if series == "kyun":
+        return f"kyun-{topic['id']}"
+    if series == "rashi":
+        return f"tattva-{TATTVA[topic['element_hi']]}"
+    return topic.get("tag", "cosmic")
 
 
 def spoken_date(d: date) -> str:
@@ -83,13 +96,13 @@ PROMPTS = {
     "kyun": COMMON + """
 Format: "Kyun?" — explaining why we follow a common Hindu practice.
 Return:
-- hook: the question from the facts, asked naturally so a scrolling viewer wants the answer (max 12 words).
+- hook: the question from the facts, asked naturally so a scrolling viewer wants the answer (max 12 words). Its show is the reel's cover on the profile grid: a short, curious question ending in "?" (e.g. "शनि देव को तेल ही क्यों?").
 - answer: the point from the facts, retold simply in 1–2 sentences.
 - closing: one warm line on the bhaav (feeling) behind the practice. Not an instruction, not a promise.""",
     "rashi": COMMON + """
 Format: "Rashi swabhav" — the nature of one rashi, for people born in it. Traits only: never a prediction, luck, money, health, marriage or career claim.
 Return:
-- hook: speaks to people of this rashi so they stop scrolling (max 12 words), e.g. "क्या आपकी राशि मेष है? तो ये आपके बारे में है।"
+- hook: speaks to people of this rashi so they stop scrolling (max 12 words), e.g. "क्या आपकी राशि मेष है? तो ये आपके बारे में है।" Its show is the reel's cover: it must name the rashi and speak to the viewer (e.g. "क्या आप मेष राशि के हैं?").
 - nature: the rashi's swami graha and tattva from the facts, in one sentence ("माना जाता है").
 - traits: the three traits from the facts, warmly, in one or two sentences.""",
     "prep": COMMON + """
@@ -169,6 +182,11 @@ class EveningReelWriter:
             probs.append(f"caption: contains '{m.group(0)}' — this reel isn't about a particular day")
         if re.search(r"#|http|link|app\b", s["caption"], re.IGNORECASE):
             probs.append("caption: no hashtags, links or app mention — the app adds them")
+        cover = s[keys[0]]["show"]
+        if p["series"] == "kyun" and "?" not in cover:
+            probs.append(f"hook show '{cover}' is the cover: make it a short question ending in '?'")
+        if p["series"] == "rashi" and p["name_hi"] not in cover:
+            probs.append(f"hook show '{cover}' is the cover: it must name the rashi ({p['name_hi']})")
         for k in keys:
             if len(s[k]["show"]) > 40:
                 probs.append(f"{k} show is {len(s[k]['show'])} characters; max 34")

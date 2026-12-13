@@ -8,7 +8,7 @@
                      rgba(var(--night),.62) 62%, rgba(var(--night),.15) 80%, rgba(var(--night),.45) 100%); }
 .topbar { top: 150px; }
 /* Text sits in the middle band: reels UI covers the top ~140px, the bottom ~380px and the right edge. */
-.mid { position: absolute; left: 90px; right: 150px; top: 520px; bottom: 420px; display: flex; flex-direction: column;
+.mid { position: absolute; left: 90px; right: 150px; top: {{ 560 if badge else 520 }}px; bottom: 420px; display: flex; flex-direction: column;
        justify-content: center; align-items: center; text-align: center; gap: 28px; }
 .kicker { font-size: 38px; font-weight: 700; color: var(--saffron); letter-spacing: .5px;
           text-shadow: 0 2px 10px rgba(0,0,0,.85); }
@@ -23,14 +23,34 @@
          text-shadow: 0 4px 22px rgba(0,0,0,.75); }
 .band { font-size: 44px; font-weight: 700; color: var(--saffron); text-shadow: 0 2px 10px rgba(0,0,0,.85); }
 .handle { font-size: 40px; font-weight: 700; color: var(--gold); }
+/* Series badge on the hook slide (= the grid cover): tells a profile visitor which series this is.
+   Sits inside the 3:4 grid crop (y 240–1680) and below the reels UI. */
+.badge { position: absolute; top: 330px; left: 0; right: 0; display: flex; justify-content: center; }
+.badge span { font-family: "Baloo 2"; font-weight: 800; font-size: 46px; line-height: 1.15; padding: 14px 38px;
+              border-radius: 22px; color: #FFF8EC; border: 3px solid var(--gold); max-width: 900px; text-align: center;
+              box-shadow: 0 8px 28px rgba(0,0,0,.45); background: var(--badge); }
+.s-festival { --badge: linear-gradient(180deg, #E9782A, #B5461B); }
+.s-panchang { --badge: linear-gradient(180deg, #8E2436, #5E1424); }
+.s-kyun     { --badge: linear-gradient(180deg, #13807A, #0B524F); }
+.s-rashi    { --badge: linear-gradient(180deg, #6A3FA0, #43246E); }
+.s-prep     { --badge: linear-gradient(180deg, #3F8A3A, #245A22); }
+.glyph { font-family: "Symbols"; font-size: 170px; line-height: 1; color: var(--gold); text-shadow: 0 4px 22px rgba(0,0,0,.75); }
+/* Layers for motion: bg zooms, chrome (logo) stays put, text animates in. */
+html:has(.layer-chrome), html:has(.layer-text), .layer-chrome, .layer-text { background: transparent !important; }
+.layer-chrome .mid, .layer-chrome .badge, .layer-text .topbar,
+.layer-chrome .bg, .layer-chrome .shade, .layer-chrome .scrim,
+.layer-text .bg, .layer-text .shade, .layer-text .scrim,
+.layer-bg .topbar, .layer-bg .mid, .layer-bg .badge { display: none; }
 </style></head>
-<body class="{{ 'hook' if hook else '' }} {{ 'cta' if cta else '' }} {{ 'rashi' if rashi else '' }}">
+<body class="{{ 'hook' if hook else '' }} {{ 'cta' if cta else '' }} {{ 'rashi' if rashi else '' }} layer-{{ layer }} s-{{ series }}">
   <div class="bg"></div><div class="shade"></div><div class="scrim"></div>
   <div class="topbar">
     {% include "_logo.html" %}
     {% if date_chip %}<div class="chip">{{ date_chip }}</div>{% endif %}
   </div>
+  {% if badge %}<div class="badge"><span>{{ badge }}</span></div>{% endif %}
   <div class="mid">
+    {% if glyph %}<div class="glyph">{{ glyph }}&#xFE0E;</div>{% endif %}
     {% if kicker %}<div class="kicker">✦ {{ kicker }} ✦</div>{% endif %}
     {% if rashi %}
     <div class="sign">{{ rashi.symbol }}&#xFE0E;</div>

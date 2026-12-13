@@ -80,13 +80,20 @@ def morning_story_html(day: DayFacts, background: Path, cap: dict) -> str:
                  cta="अपनी कुंडली के अनुसार उपाय जानें", cta_sub=load_yaml("brand")["story_cta_sub"])
 
 
+REEL_LAYERS = ("bg", "chrome", "text")
+
+
 def reel_frame_html(day: DayFacts, background: Path, text: str, kicker: str = "",
-                    hook: bool = False, cta: bool = False, rashi: dict = None, dated: bool = True) -> str:
+                    hook: bool = False, cta: bool = False, rashi: dict = None, dated: bool = True,
+                    badge: str = "", series: str = "", glyph: str = "", layer: str = "full") -> str:
     """One reel slide (1080x1920): a single spoken line, large, in the safe middle band.
-    With `rashi` (a rashifal slide dict) it shows the rashi's symbol, name and band above the line."""
+    With `rashi` (a rashifal slide dict) it shows the rashi's symbol, name and band above the line.
+    `badge` (hook slide only) names the series in its colour; it's what the grid cover shows.
+    `layer`: "full" (cover) or one of REEL_LAYERS, rendered separately so the video can move them."""
     return _env.get_template("reel.html").render(
         fonts=FONTS.as_uri(), background=background.as_uri(), date_chip=date_chip(day.date, day.weekday) if dated else "",
-        text=text, kicker=kicker, hook=hook, cta=cta, rashi=rashi)
+        text=text, kicker=kicker, hook=hook, cta=cta, rashi=rashi, badge=badge, series=series, glyph=glyph,
+        layer=layer)
 
 
 def cta_html(day: DayFacts, background: Path, page: str) -> str:
@@ -97,21 +104,22 @@ def cta_html(day: DayFacts, background: Path, page: str) -> str:
 
 
 def to_png(htmls: list[tuple]) -> list[Path]:
-    """Render each (html, out_path[, (w, h)]); default size 1080x1350."""
+    """Render each (html, out_path[, (w, h)[, transparent]]); default size 1080x1350."""
     from playwright.sync_api import sync_playwright
     outs = []
     with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=1)
-        for i, (html, out, *size) in enumerate(htmls):
-            w, h = size[0] if size else (WIDTH, HEIGHT)
+        for i, (html, out, *rest) in enumerate(htmls):
+            w, h = rest[0] if rest else (WIDTH, HEIGHT)
+            clear = len(rest) > 1 and rest[1]
             page.set_viewport_size({"width": w, "height": h})
             src = Path(tmp) / f"slide{i}.html"
             src.write_text(html, encoding="utf-8")
             page.goto(src.as_uri())
             page.evaluate("document.fonts.ready")
             out.parent.mkdir(parents=True, exist_ok=True)
-            page.screenshot(path=str(out), clip={"x": 0, "y": 0, "width": w, "height": h})
+            page.screenshot(path=str(out), clip={"x": 0, "y": 0, "width": w, "height": h}, omit_background=bool(clear))
             outs.append(out)
         browser.close()
     return outs

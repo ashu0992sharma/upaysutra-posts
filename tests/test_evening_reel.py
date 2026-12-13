@@ -83,3 +83,25 @@ def test_morning_reel_rejects_overused_phrases_and_repeated_openings(tmp_path):
     day = SimpleNamespace(festivals=[], tithis=[])
     probs = w.problems(s, day, {"occasion": ""})
     assert any("overused" in p for p in probs) and any("starts like a recent reel" in p for p in probs)
+
+
+def test_each_series_has_its_own_background_and_keeps_its_hashtag_tag():
+    kyun = er.background_for("kyun", CFG["kyun"][0])
+    assert kyun == f"kyun-{CFG['kyun'][0]['id']}"
+    assert {er.background_for("rashi", r) for r in CFG["rashi"]} == {"tattva-agni", "tattva-prithvi", "tattva-vayu", "tattva-jal"}
+    from postgen.backgrounds import build_prompt, subject_for
+    for t in CFG["kyun"]:
+        subject_for(f"kyun-{t['id']}")                      # every topic has a scene
+    prompt = build_prompt("kyun-tilak")
+    assert "daylight" in prompt and "indigo" in prompt      # kyun look ("no indigo"), not master_style
+    assert "deep indigo and midnight blue" not in prompt
+
+
+def test_cover_hooks_kyun_question_and_rashi_name():
+    w = er.EveningReelWriter(SimpleNamespace(guardrail_problems=lambda *a: []))
+    said = lambda show: {"say": "एक बात।", "show": show}
+    kyun = {"hook": said("शनि देव और तेल"), "answer": said("कथा"), "closing": said("भाव"), "caption": "Kya aap jaante the?"}
+    assert any("question" in p for p in w.problems({"series": "kyun", "q": "q", "point": "p"}, kyun))
+    rashi_p = {"series": "rashi", "name_hi": "मेष", "lord_hi": "मंगल", "element_hi": "अग्नि", "traits_hi": []}
+    rashi = {"hook": said("ये आपके बारे में है"), "nature": said("स्वभाव"), "traits": said("गुण"), "caption": "Aap?"}
+    assert any("मेष" in p for p in w.problems(rashi_p, rashi))
