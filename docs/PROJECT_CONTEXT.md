@@ -128,6 +128,12 @@ CTA instead.
     Kyun covers must be a question, Rashi covers must name the rashi.
   - Motion: the background pushes in hard on the hook, then alternates pull-out and drift; each line
     rises and fades in with the voice. The hook text is visible from the first frame.
+  - **Text style mix** (`settings.yaml` → `reels.themes`): **light** (cream card, maroon text, bright
+    image) for ordinary-day Panchang and Kyun; **tint** (band in the series colour) for Rashi swabhav;
+    **dark** (navy band) for festival and prep reels. The ordinary-day 6:15 story uses the light card too.
+    Light-series images (`day-*`, `kyun-*`) no longer need a dark lower 40% (`style.yaml` → `light_tags`).
+  - The cover's 1–2 key words are drawn in an accent colour (`cover_highlight`, must be part of the text).
+    Facebook reels now get our cover as the thumbnail (best effort; Instagram already did).
 - **Planned switch to Sarvam AI** (`bulbul:v4-flash`, speaker `anand_hi_documentary`) once the paid
   ElevenLabs plan ends (4 Jan 2027); the Sat 9 Jan build is the first that must use it. Picked in a side-by-side test (samples in
   `output/_data/reel_samples/sarvam/`); about ₹35/month vs ~₹510.
@@ -253,9 +259,6 @@ festival prep), "Kal ka din" moved to stories, and the 13 Dec looks and hook cov
 
 - [ ] **Update the GitHub secret `ANTHROPIC_API_KEY`** (the old key was disabled; on 6 Dec it still
       showed 30 Oct). The 5 Dec build made 0 posts because of it; 7–13 Dec was built locally.
-- [ ] **Top up Gemini prepaid credits** (AI Studio → project billing). Every image generation has failed
-      with 402 since at least 6 Dec, so no new backgrounds were made and posts fell back to reused/mandala
-      images. The new per-series looks (13 Dec) need ~40 new images (~$2 plus review) before they appear.
 - [ ] After ~3 weeks of the new looks and covers (early Jan), compare ordinary-day and Kyun reel views
       with the 13 Dec baseline (label covers ~170, Kyun 144–154, hook covers 760–1,250).
 - [ ] Review the 16 "Kyun?" points and 12 rashi traits in `config/evening_reels.yaml`.
@@ -310,3 +313,5 @@ festival prep), "Kal ka din" moved to stories, and the 13 Dec looks and hook cov
 - 2026-12-13 · No separate astrologer review for curated lists · owner says the curated content so far is fine
 - 2026-12-13 · HeyGen AI-avatar reels stay in the mix and are the first choice for boosts (presenter, not a claimed astrologer; AI label on) · they are the best performers so far (16.6K boosted); "faceless" means no real human faces
 - 2026-12-13 · No prices or offers in organic posts · Instagram flagged the ₹21 offer as possibly misleading
+- 2026-12-13 · Gemini credits topped up; they had run out (402 since at least 6 Dec), so no new backgrounds were made and posts reused old images · part of why the grid looked repetitive
+- 2026-12-13 · Reel text styles mixed: light cream card for Panchang and Kyun, series-colour tint for Rashi, dark for festivals; cover key words highlighted; our cover also set on Facebook reels; week of 14 Dec rebuilt so it starts at once · the navy band made every reel look like night and the grid repeated

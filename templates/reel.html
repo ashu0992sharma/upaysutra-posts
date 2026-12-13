@@ -35,6 +35,27 @@
 .s-rashi    { --badge: linear-gradient(180deg, #6A3FA0, #43246E); }
 .s-prep     { --badge: linear-gradient(180deg, #3F8A3A, #245A22); }
 .glyph { font-family: "Symbols"; font-size: 170px; line-height: 1; color: var(--gold); text-shadow: 0 4px 22px rgba(0,0,0,.75); }
+/* Themes. dark: navy band behind white/gold text (festival nights).
+   light: the artwork stays bright; text sits on a cream card in deep maroon.
+   tint: the band takes the series colour instead of navy. */
+.s-festival { --tint: 120, 48, 14; } .s-panchang { --tint: 94, 20, 36; } .s-kyun { --tint: 9, 70, 68; }
+.s-rashi { --tint: 58, 30, 98; } .s-prep { --tint: 30, 74, 28; }
+.t-tint .shade { background: linear-gradient(180deg, rgba(var(--tint),0) 24%, rgba(var(--tint),.72) 40%,
+                     rgba(var(--tint),.72) 62%, rgba(var(--tint),.1) 80%, rgba(var(--tint),.35) 100%); }
+.t-light .shade { background: linear-gradient(180deg, rgba(var(--night),0) 70%, rgba(var(--night),.30) 100%); }
+.t-light .card { background: rgba(255, 248, 236, .94); border-radius: 40px; padding: 48px 56px;
+                 border: 4px solid var(--gold); box-shadow: 0 18px 50px rgba(0,0,0,.35);
+                 display: flex; flex-direction: column; align-items: center; gap: 22px; max-width: 100%; }
+.t-light .text, .t-light .rname { color: #4A1A10; text-shadow: none; }
+.t-light.hook .text { background: none; -webkit-background-clip: border-box; background-clip: border-box;
+                      color: #7A1F12; filter: none; }
+.t-light .kicker, .t-light .band { color: #B5461B; text-shadow: none; }
+.t-light .sign, .t-light .glyph { color: #B5461B; text-shadow: none; }
+.t-light .handle { color: #8E2436; }
+.card { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+/* Cover highlight: the 1–2 words the eye should land on first. */
+.hl { -webkit-text-fill-color: #FFFFFF; color: #FFFFFF; }
+.t-light .hl { -webkit-text-fill-color: #D2541A; color: #D2541A; }
 /* Layers for motion: bg zooms, chrome (logo) stays put, text animates in. */
 html:has(.layer-chrome), html:has(.layer-text), .layer-chrome, .layer-text { background: transparent !important; }
 .layer-chrome .mid, .layer-chrome .badge, .layer-text .topbar,
@@ -42,14 +63,14 @@ html:has(.layer-chrome), html:has(.layer-text), .layer-chrome, .layer-text { bac
 .layer-text .bg, .layer-text .shade, .layer-text .scrim,
 .layer-bg .topbar, .layer-bg .mid, .layer-bg .badge { display: none; }
 </style></head>
-<body class="{{ 'hook' if hook else '' }} {{ 'cta' if cta else '' }} {{ 'rashi' if rashi else '' }} layer-{{ layer }} s-{{ series }}">
+<body class="{{ 'hook' if hook else '' }} {{ 'cta' if cta else '' }} {{ 'rashi' if rashi else '' }} layer-{{ layer }} s-{{ series }} t-{{ theme or 'dark' }}">
   <div class="bg"></div><div class="shade"></div><div class="scrim"></div>
   <div class="topbar">
     {% include "_logo.html" %}
     {% if date_chip %}<div class="chip">{{ date_chip }}</div>{% endif %}
   </div>
   {% if badge %}<div class="badge"><span>{{ badge }}</span></div>{% endif %}
-  <div class="mid">
+  <div class="mid"><div class="card">
     {% if glyph %}<div class="glyph">{{ glyph }}&#xFE0E;</div>{% endif %}
     {% if kicker %}<div class="kicker">✦ {{ kicker }} ✦</div>{% endif %}
     {% if rashi %}
@@ -57,9 +78,11 @@ html:has(.layer-chrome), html:has(.layer-text), .layer-chrome, .layer-text { bac
     <div class="rname">{{ rashi.name_hi }}</div>
     <div class="band">{{ rashi.band_hi }}</div>
     <div class="text">{{ text }}</div>
+    {% elif highlight and highlight in text %}{% set before, after = text.split(highlight, 1) %}
+    <div class="text">{{ before }}<span class="hl">{{ highlight }}</span>{{ after }}</div>
     {% elif ": " in text %}{% set label, value = text.split(": ", 1) %}
     <div class="text">{{ label }}<br><span style="white-space:nowrap">{{ value }}</span></div>
     {% else %}<div class="text">{{ text }}</div>{% endif %}
     {% if cta %}<div class="handle">Upaysutra · लिंक बायो में</div>{% endif %}
-  </div>
+  </div></div>
 </body></html>

@@ -192,7 +192,7 @@ def _publish_one(client, platform: str, item: dict, urls: list[str]) -> str:
         if platform == "instagram":
             return client.ig_reel(urls[0], item["caption_instagram"], urls[1])
         if platform == "facebook":
-            return client.fb_reel(urls[0], item["caption_facebook"])
+            return client.fb_reel(urls[0], item["caption_facebook"], urls[1] if len(urls) > 1 else "")
     if platform == "instagram":
         if kind == "story":
             return client.ig_story(urls[0])

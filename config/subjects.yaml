@@ -22,7 +22,7 @@ subjects:
   day-thu: "yellow marigolds, a banana plant and a brass plate of chana dal and turmeric, a few tulsi leaves"
   day-fri: "a pink lotus floating in a brass urli of water and rose petals, a small heap of silver coins, one lit diya"
   day-sat: "a clay lamp of mustard oil burning at the roots of an old peepal tree, black sesame seeds on a leaf"
-  day-sun: "a copper lota pouring a glittering stream of water as arghya toward the rising sun over a river ghat"
+  day-sun: "a copper lota standing on the stone steps of a river ghat at sunrise, red flowers floating on the glittering water, the rising sun reflected in the river (no hands, no people)"
 # Rashi swabhav reels: one per tattva (the rashi symbol itself is drawn by our template).
   tattva-agni:    "a sacred havan kund with bright dancing flames and glowing embers, sparks rising, a brass ghee spoon"
   tattva-prithvi: "fertile terraced green fields and one old banyan tree, a clay pot of sprouting seeds in the foreground"
@@ -35,7 +35,7 @@ subjects:
   kyun-durva:           "bundles of fresh durva grass tied with red thread on a banana leaf, red hibiscus and a single modak"
   kyun-shankh:          "a polished white shankh (conch) with golden bands resting on red silk, a small brass bell and flower petals"
   kyun-hanuman-sindoor: "a brass bowl of bright orange sindoor with a small oil lamp, red flowers and a saffron flag on a temple step"
-  kyun-surya-arghya:    "a copper lota pouring a glittering stream of water toward the rising sun, red flowers floating in the water"
+  kyun-surya-arghya:    "a copper lota resting on a stone ledge by a river at sunrise, a few red flowers floating in the water, golden sun rays (no hands, no people)"
   kyun-ekadashi-chawal: "a brass bowl of uncooked rice set aside, beside tulsi leaves, fruits and a lit diya on a clean cloth"
   kyun-kalash-nariyal:  "a brass kalash with five mango leaves and a coconut wrapped in red cloth on top, rice grains and roli"
   kyun-parikrama:       "a small stone shrine seen from above, a circular path of marigold petals around it in a temple courtyard"
@@ -43,7 +43,7 @@ subjects:
   kyun-peepal-diya:     "a clay diya glowing at the roots of a huge old peepal tree, heart-shaped leaves"
   kyun-tilak:           "small brass bowls of sandalwood paste, kumkum and haldi, a silver tilak stick and tulsi leaves"
   kyun-mandir-ghanti:   "a large polished brass temple bell hanging in a carved stone temple doorway, marigold garlands"
-  kyun-shiv-jal:        "a thin stream of water pouring from a copper lota onto a black Shivling with bel leaves, close up"
+  kyun-shiv-jal:        "a black Shivling glistening with water drops, bel leaves on top and a copper lota beside it, close up (no hands)"
   kyun-guruvar-peela:   "yellow marigolds, chana dal and turmeric in brass bowls on a yellow cloth, a banana leaf"
 
 # Festival-specific subjects, keyed by occasion slug. Missing → tag subject.

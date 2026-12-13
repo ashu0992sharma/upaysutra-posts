@@ -33,8 +33,20 @@ h1 { margin-top: -8px; font-family: "Baloo 2"; font-weight: 800; font-size: {{ 1
        border: 1.5px solid rgba(242,193,78,.55); }
 .cta b { display: block; font-size: 40px; color: var(--gold); font-weight: 700; line-height: 1.25; }
 .cta span { display: block; margin-top: 6px; font-size: 30px; color: var(--ink-dim); }
+/* Light theme (ordinary-day morning story, matching its reel): bright artwork, info on a cream card. */
+.t-light .shade { background: linear-gradient(180deg, rgba(var(--night),0) 60%, rgba(var(--night),.35) 100%); }
+.t-light .stack { background: rgba(255,248,236,.95); border-radius: 40px; padding: 40px 40px 44px;
+                  border: 4px solid var(--gold); box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+.t-light .kicker { color: #B5461B; text-shadow: none; }
+.t-light h1 { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #7A1F12; filter: none; }
+.t-light .sub { color: #4A1A10; }
+.t-light .t { background: rgba(122,31,18,.06); border-color: rgba(181,70,27,.40); }
+.t-light .t .l { color: #8E2436; } .t-light .t .v { color: #4A1A10; } .t-light .t.avoid .v { color: #C0392B; }
+.t-light .box { background: rgba(181,70,27,.08); } .t-light .box .x, .t-light .box li { color: #4A1A10; }
+.t-light .cta { background: rgba(181,70,27,.08); border-color: rgba(181,70,27,.45); }
+.t-light .cta b { color: #8E2436; } .t-light .cta span { color: #6B4A3E; }
 </style></head>
-<body>
+<body class="t-{{ theme or 'dark' }}">
   <div class="bg"></div><div class="shade"></div><div class="scrim"></div>
   <div class="topbar">
     {% include "_logo.html" %}

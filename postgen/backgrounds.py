@@ -119,8 +119,15 @@ def build_prompt(tag: str, occasion_slug: Optional[str] = None, variation: int =
     parts = [look.strip() if look else style["master_style"].strip(), f"Subject: {subject}."]
     if style.get("variations"):
         parts.append(style["variations"][variation % len(style["variations"])])
-    parts += [style["composition"].strip(), "Avoid: " + style["negative"].strip()]
+    comp = style.get("composition_light") if bright_ok(tag, style) else None
+    parts += [(comp or style["composition"]).strip(), "Avoid: " + style["negative"].strip()]
     return " ".join(parts)
+
+
+def bright_ok(tag: str, style: Optional[dict] = None) -> bool:
+    """True for series shown with the light (cream card) theme: their lower area needn't be dark."""
+    style = style or load_yaml("style")
+    return tag.split("-")[0] in (style.get("light_tags") or []) and "-" in tag
 
 
 def tag_look(tag: str, style: dict) -> Optional[str]:
@@ -280,7 +287,8 @@ class Library:
             if dup is not None:
                 verdict = _Verdict(False, [f"too similar to {dup.name}; make it look different"])
             elif self.qa:
-                verdict = self.qa.check(Image.open(path), subject)
+                verdict = (self.qa.check(Image.open(path), subject, bright_ok=True) if bright_ok(tag)
+                           else self.qa.check(Image.open(path), subject))
             else:
                 return path
             if verdict.ok:

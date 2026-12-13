@@ -321,3 +321,31 @@ def test_pm_reel_mode_posts_the_evening_reel_or_nothing(env, monkeypatch, tmp_pa
     pm = next(i for i in automation._load(automation.MANIFEST, []) if i["id"] == "2026-11-02_post_pm")
     assert pm["kind"] == "reel" and pm["files"][0].endswith("3_reel_8PM/reel.mp4")
     assert pm["caption_instagram"] == "Kyun? (link in bio)"
+
+
+def test_facebook_reel_sets_our_cover_and_survives_a_thumbnail_error(monkeypatch):
+    for k, v in {"META_ACCESS_TOKEN": "T", "META_PAGE_ID": "PAGE", "META_IG_USER_ID": "IG"}.items():
+        monkeypatch.setenv(k, v)
+    reqs = []
+
+    def make(thumb_status):
+        class HTTP:
+            def request(self, method, url, data=None, params=None, headers=None, timeout=None, files=None):
+                reqs.append((method, url, data, files))
+                status, body = 200, {"success": True}
+                if (params or {}).get("fields") == "access_token":
+                    body = {"access_token": "PT"}
+                elif (data or {}).get("upload_phase") == "start":
+                    body = {"video_id": "V1"}
+                elif url.endswith("/thumbnails"):
+                    status = thumb_status
+                    body = {"error": {"message": "nope"}} if thumb_status >= 400 else {"success": True}
+                return type("R", (), {"status_code": status, "content": b"jpg", "json": lambda s: body})()
+        return HTTP()
+
+    c = meta_mod.MetaClient(session=make(200), sleep=lambda s: None)
+    assert c.fb_reel("https://m/r.mp4", "desc", "https://m/c.jpg") == "V1"
+    thumb = next(r for r in reqs if r[1].endswith("/V1/thumbnails"))
+    assert thumb[2] == {"is_preferred": "true"} and thumb[3]["source"][1] == b"jpg"
+    c = meta_mod.MetaClient(session=make(400), sleep=lambda s: None)
+    assert c.fb_reel("https://m/r.mp4", "desc", "https://m/c.jpg") == "V1"     # published anyway

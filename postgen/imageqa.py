@@ -25,11 +25,16 @@ BLOCKERS (any one → ok=false):
 - a sacred symbol drawn wrong: zodiac wheel with duplicated/missing signs; Shivling without its base; Sudarshan chakra that isn't a spoked disc with a sharp serrated rim (a flower, sun, flame-ball or gear-like medallion is wrong); broken trishul or shankh;
 - anything disrespectful: sacred objects broken, in filth or rubbish, or next to inappropriate items (shoes, meat, alcohol). Puja items resting on a clean floor, ground, rock or altar is normal and fine;
 - the main subject is badly malformed or melted (obvious AI failure);
-- the lower ~40% (text area) is bright or crowded enough that white text would be hard to read.
+{text_area}
 
 NOT blockers (list under `notes` only): placement or angle differs from the brief, extra or missing minor props, a second instance of a prop, slight artefacts in the background, mild sparkles/smoke, artistic stylisation.
 
 Set ok=false only if there is at least one blocker."""
+
+
+DARK_TEXT_AREA = "- the lower ~40% (text area) is bright or crowded enough that white text would be hard to read."
+# Light-theme series put the text on a cream card, so only clutter matters there.
+LIGHT_TEXT_AREA = "- the lower ~40% is so crowded with detail that a text card over it would look messy (brightness is fine)."
 
 
 class QAVerdict(BaseModel):
@@ -48,7 +53,7 @@ class ImageQA:
         self.model = cfg.get("qa_model", "claude-sonnet-5-5")
         self.client = client or anthropic.Anthropic()
 
-    def check(self, img: Image.Image, subject: str) -> QAVerdict:
+    def check(self, img: Image.Image, subject: str, bright_ok: bool = False) -> QAVerdict:
         thumb = img.copy()
         thumb.thumbnail((864, 1080))                      # plenty for review, fewer tokens
         buf = io.BytesIO()
@@ -62,7 +67,7 @@ class ImageQA:
             messages=[{"role": "user", "content": [
                 {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
                                              "data": base64.standard_b64encode(buf.getvalue()).decode()}},
-                {"type": "text", "text": QA_PROMPT.format(subject=subject)},
+                {"type": "text", "text": QA_PROMPT.format(subject=subject, text_area=LIGHT_TEXT_AREA if bright_ok else DARK_TEXT_AREA)},
             ]}],
             output_format=QAVerdict,
         )

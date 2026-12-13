@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from postgen import names
 from postgen.captions import SHARED_RULES, CaptionError
 from postgen.config import load_yaml
-from postgen.reel import HINDI_NUM, Line
+from postgen.reel import HINDI_NUM, Line, highlight_of
 
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 FOLDER = "3_reel_8PM"
@@ -90,6 +90,7 @@ For each line give:
 - say: what the voice says. Natural spoken Hindi, short sentences, no English words.
 - show: 2–6 word on-screen version of the same line (max 34 characters), Devanagari.
 Never mention a time, date, number, "follow", the app or a link: the app adds those itself.
+Also give `cover_highlight`: the 1–2 words of the hook's show that should catch the eye first (e.g. "क्यों", the rashi name), copied exactly from it.
 Also write `caption`: the Instagram caption in Roman-script Hinglish (the voice from the rules above), 3–5 short lines, ending with a gentle question that invites a comment. No hashtags, no links, no app mention (the app adds those)."""
 
 PROMPTS = {
@@ -123,6 +124,7 @@ class Said(BaseModel):
 
 
 class KyunScript(BaseModel):
+    cover_highlight: str = ""
     hook: Said
     answer: Said
     closing: Said
@@ -130,6 +132,7 @@ class KyunScript(BaseModel):
 
 
 class RashiScript(BaseModel):
+    cover_highlight: str = ""
     hook: Said
     nature: Said
     traits: Said
@@ -137,6 +140,7 @@ class RashiScript(BaseModel):
 
 
 class PrepScript(BaseModel):
+    cover_highlight: str = ""
     hook: Said
     meaning: Said
     prepare: Said
@@ -211,7 +215,8 @@ class EveningReelWriter:
             if series == "rashi":
                 rashi = {"symbol": p["symbol"], "name_hi": p["name_hi"],
                          "band_hi": f"स्वामी {p['lord_hi']} · {p['element_hi']} तत्व"}
-            lines = [Line(data[k1]["say"], data[k1]["show"], "llm"),
+            lines = [Line(data[k1]["say"], data[k1]["show"], "llm",
+                          highlight=highlight_of(data[k1]["show"], data.get("cover_highlight", ""))),
                      Line(data[k2]["say"], data[k2]["show"], "llm", rashi),
                      Line(data[k3]["say"], data[k3]["show"], "llm", rashi)]
             if series == "prep":

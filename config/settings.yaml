@@ -43,6 +43,9 @@ automation:
   calendar_warn_days: 21     # alert when the festival calendar runs out within this many days
 
 reels:
+  # Text style per reel series (templates/reel.html): light = cream card on a bright image,
+  # tint = band in the series colour, dark = navy band. Mixed so the grid alternates (13 Dec).
+  themes: {panchang: light, kyun: light, rashi: tint, festival: dark, prep: dark}
   # ElevenLabs text-to-speech (needs ELEVENLABS_API_KEY; Starter plan or above for commercial use)
   voice_id: 3zfVMgyQmfzZpm8pYvD2      # "Shivank S – Scriptures & Mythology" (calm male Hindi)
   tts_model: eleven_v3                 # chosen over eleven_multilingual_v2 on 6 Dec 2026 (more human)

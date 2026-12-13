@@ -76,3 +76,10 @@ def test_reel_motion_differs_by_slide():
     from postgen.reel import motion
     assert motion(0, 90)[0] == "1+0.16*on/90"              # hook pushes in
     assert motion(1, 90)[1] != motion(2, 90)[1]            # drift vs pull-out
+
+
+def test_cover_highlight_must_come_from_the_cover_text():
+    from postgen.reel import highlight_of
+    assert highlight_of("एकादशी को तुलसी क्यों नहीं तोड़ते?", "क्यों") == "क्यों"
+    assert highlight_of("गणेश जी का एक आसान उपाय", "लक्ष्मी") == ""           # not in the text: dropped
+    assert highlight_of("उपाय", "उपाय") == ""                                    # whole text: nothing to set apart

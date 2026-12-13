@@ -238,3 +238,11 @@ def test_empty_series_library_falls_back_to_related_tag_before_cosmic(lib_factor
     lib._providers = [FakeProvider(fail=99)]
     c = lib.choose(date(2026, 12, 16), "day-wed", "aaj-ka-panchang", 3, fallback=("ganesh",))
     assert c.status == "fallback" and c.path.parent.name == "ganesh"
+
+
+def test_light_series_may_have_bright_images_others_keep_a_dark_text_area():
+    from postgen.backgrounds import bright_ok, build_prompt
+    assert bright_ok("day-wed") and bright_ok("kyun-tilak")
+    assert not bright_ok("tattva-agni") and not bright_ok("shiv") and not bright_ok("cosmic")
+    assert "can be light and bright" in build_prompt("day-wed")
+    assert "calm, darker" in build_prompt("tattva-agni")

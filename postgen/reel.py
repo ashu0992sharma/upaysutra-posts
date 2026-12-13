@@ -50,6 +50,7 @@ class Line:
     show: str         # on screen (Devanagari, short)
     source: str       # "llm" | "code"
     rashi: Optional[dict] = None   # rashifal slide this line reads out (Panchang days)
+    highlight: str = ""            # hook only: 1–2 words of `show` drawn in the accent colour on the cover
 
 
 def timing_line(day: DayFacts, kind: str) -> Optional[Line]:
@@ -95,6 +96,8 @@ For each line give:
 hook.show is also the reel's COVER on the profile grid, so it must give a reason to tap:
 - Festival or vrat day: start with the observance's name, then why it matters to the viewer (e.g. "आज कालाष्टमी — भय से मुक्ति का दिन").
 - Ordinary day: never a label like "बुधवार, गणेश जी का दिन" or "आज शनिवार है". Instead ask the viewer a question, speak to them ("आप", "आपके"), or name one simple thing they'll get (e.g. "गणेश जी का एक आसान उपाय", "दूर्वा चढ़ाते समय ये याद रखें").
+- Don't answer it on the cover: leave the viewer wanting the next line.
+Also give cover_highlight: the 1–2 words of hook.show that should catch the eye first (the festival name, "उपाय", "क्यों", "आप"), copied exactly from hook.show.
 
 Never mention a time, date, number of minutes, "follow", the app, or a link: the app adds the timing line and the closing line itself."""
 
@@ -141,6 +144,13 @@ class ReelScript(BaseModel):
     hook: ReelLine
     meaning: ReelLine
     upay: ReelLine
+    cover_highlight: str = ""
+
+
+def highlight_of(show: str, word: str) -> str:
+    """The cover highlight if it really is part of the cover text (else none: never invent text)."""
+    word = (word or "").strip()
+    return word if word and word in show and len(word) < len(show) else ""
 
 
 @dataclass
@@ -226,6 +236,7 @@ class ReelWriter:
             if not feedback:
                 kind = "panchang" if cap["kind"] == "panchang" else "occasion"
                 lines = [Line(data[k]["say"], data[k]["show"], "llm") for k in ("hook", "meaning", "upay")]
+                lines[0].highlight = highlight_of(data["hook"]["show"], data.get("cover_highlight", ""))
                 t = timing_line(day, kind)
                 if t:
                     lines.insert(2, t)                       # hook, meaning, timing, [rashis], upay, CTA

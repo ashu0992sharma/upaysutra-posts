@@ -14,6 +14,7 @@ Credentials come from the environment (GitHub Actions secrets):
 """
 import json
 import os
+import sys
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -145,8 +146,9 @@ class MetaClient:
         media = json.dumps([{"media_fbid": i} for i in ids])
         return self._req("POST", f"{self.page_id}/feed", self.page_token, message=message, attached_media=media)["id"]
 
-    def fb_reel(self, video_url: str, description: str) -> str:
-        """Page Reels API: start an upload, let Facebook fetch the hosted MP4, then publish."""
+    def fb_reel(self, video_url: str, description: str, cover_url: str = "") -> str:
+        """Page Reels API: start an upload, let Facebook fetch the hosted MP4, then publish.
+        With cover_url, our cover (hook slide + series badge) becomes the thumbnail."""
         path = f"{self.page_id}/video_reels"
         video_id = self._req("POST", path, self.page_token, upload_phase="start")["video_id"]
         resp = self.http.request("POST", f"https://rupload.facebook.com/video-upload/{self.base.rsplit('/', 1)[-1]}/{video_id}",
@@ -156,7 +158,25 @@ class MetaClient:
             raise MetaError(f"Facebook reel upload: {resp.status_code} {body}")
         self._req("POST", path, self.page_token, upload_phase="finish", video_id=video_id,
                   video_state="PUBLISHED", description=description)
+        if cover_url:
+            self._fb_thumbnail(video_id, cover_url)
         return video_id
+
+    def _fb_thumbnail(self, video_id: str, cover_url: str):
+        """Best effort: the reel is already published, so a failed thumbnail only logs a warning
+        (Facebook then shows a frame it picks, which still has the hook text from frame one)."""
+        try:
+            img = self.http.request("GET", cover_url, timeout=60)
+            if img.status_code >= 400:
+                raise MetaError(f"cover download {img.status_code}")
+            resp = self.http.request("POST", f"{self.base}/{video_id}/thumbnails", data={"is_preferred": "true"},
+                                     files={"source": ("cover.jpg", img.content, "image/jpeg")},
+                                     headers={"Authorization": f"Bearer {self.page_token}"}, timeout=60)
+            body = resp.json() if resp.content else {}
+            if resp.status_code >= 400 or "error" in body:
+                raise MetaError(f"{resp.status_code} {body.get('error', body)}")
+        except Exception as e:                       # never fail a published reel over its thumbnail
+            print(f"warning: Facebook reel {video_id}: cover not set ({e})", file=sys.stderr)
 
     def fb_story(self, url: str) -> str:
         photo = self._fb_photo(url, published=False)

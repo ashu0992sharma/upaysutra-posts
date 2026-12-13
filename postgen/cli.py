@@ -307,7 +307,9 @@ def _render_reel(day, bg: Path, lines, out: Path, cfg: dict, kicker: str, rashi_
             first, last = i == 0, i == len(lines) - 1
             k = rashi_kicker if ln.rashi else "" if first or last else kicker
             kw = dict(kicker=k, hook=first, cta=last, rashi=ln.rashi, dated=dated, series=series,
-                      badge=badge if first else "", glyph=glyph if first else "")
+                      theme=(cfg.get("themes") or {}).get(series, "dark"),
+                      badge=badge if first else "", glyph=glyph if first else "",
+                      highlight=ln.highlight if first else "")
             for layer in render.REEL_LAYERS:
                 jobs.append((render.reel_frame_html(day, bg, ln.show, layer=layer, **kw),
                              tmp / f"f{i}_{layer}.png", render.STORY, layer != "bg"))

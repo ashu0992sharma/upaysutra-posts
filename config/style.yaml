@@ -10,6 +10,14 @@ composition: >
   The lower 40% of the image is calm, darker, uncluttered space (soft
   smoke, gradient, or blurred background) suitable for overlaying text.
 
+# Series whose text sits on a cream card (reel theme "light"), so their images may stay bright
+# all the way down. Tag prefixes. The other templates darken the lower area themselves.
+light_tags: [day, kyun]
+composition_light: >
+  Vertical 4:5 frame. Main subject in the upper-middle of the frame.
+  The lower 40% of the image is calm and uncluttered (a plain surface,
+  soft mist or open sky); it can be light and bright, not dark.
+
 negative: >
   No text, no letters, no numbers, no watermark, no logo, no signature.
   No human faces or people. No distorted or extra hands or limbs.
