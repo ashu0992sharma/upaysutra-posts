@@ -83,3 +83,23 @@ def test_cover_highlight_must_come_from_the_cover_text():
     assert highlight_of("एकादशी को तुलसी क्यों नहीं तोड़ते?", "क्यों") == "क्यों"
     assert highlight_of("गणेश जी का एक आसान उपाय", "लक्ष्मी") == ""           # not in the text: dropped
     assert highlight_of("उपाय", "उपाय") == ""                                    # whole text: nothing to set apart
+
+
+def test_too_long_script_drops_the_meaning_line_instead_of_losing_the_reel():
+    from datetime import date
+    from types import SimpleNamespace
+    long_meaning = {"say": "माना जाता है " * 40, "show": "शुभ दिन"}
+    calls = []
+
+    class Base(_Base):
+        settings = {"max_attempts": 3}
+
+        def _call(self, model, facts, feedback, system):
+            calls.append(feedback)
+            return _script(meaning=long_meaning), {"input_tokens": 1, "output_tokens": 1}
+
+    day = SimpleNamespace(date=date(2026, 12, 17), weekday="Thursday", tithis=[], festivals=[], timings=[])
+    lines, _ = ReelWriter(Base()).script(day, {"kind": "occasion", "image_headline": "दुर्गाष्टमी"})
+    assert len(calls) == 3                                   # it still asked the model to shorten first
+    assert [ln.say for ln in lines[:2]] == ["आज रमा एकादशी है।", "तुलसी के पास दीपक जलाएँ।"]
+    assert all("माना जाता है" not in ln.say for ln in lines)

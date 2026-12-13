@@ -228,22 +228,32 @@ class ReelWriter:
     def script(self, day: DayFacts, cap: dict, recent: Optional[list[str]] = None) -> tuple[list[Line], dict]:
         self.recent = recent or []
         facts = self.facts(day, cap)
-        feedback, usage = [], {"input_tokens": 0, "output_tokens": 0}
+        feedback, usage, data = [], {"input_tokens": 0, "output_tokens": 0}, None
         for _ in range(self.base.settings.get("max_attempts", 3)):
             data, u = self.base._call(ReelScript, facts, feedback, system=REEL_PROMPT)
             usage = {k: usage[k] + u[k] for k in usage}
             feedback = self.problems(data, day, cap)
             if not feedback:
-                kind = "panchang" if cap["kind"] == "panchang" else "occasion"
-                lines = [Line(data[k]["say"], data[k]["show"], "llm") for k in ("hook", "meaning", "upay")]
-                lines[0].highlight = highlight_of(data["hook"]["show"], data.get("cover_highlight", ""))
-                t = timing_line(day, kind)
-                if t:
-                    lines.insert(2, t)                       # hook, meaning, timing, [rashis], upay, CTA
-                lines[-1:-1] = rashi_lines(cap)
-                lines.append(Line(self.cta["say"], self.cta["show"], "code"))
-                return lines, usage
+                return self._assemble(data, day, cap, ("hook", "meaning", "upay")), usage
+        # Only too long? Drop the "meaning" line rather than lose the reel (17 Dec 2026 went to the
+        # carousel at 209/180 characters). Hook and upay carry the post; content mix v2 cuts meaning anyway.
+        budget = self.cfg["max_script_chars"] - 140
+        if data and all(p.startswith("the three lines total") for p in feedback) \
+                and len(data["hook"]["say"]) + len(data["upay"]["say"]) <= budget:
+            return self._assemble(data, day, cap, ("hook", "upay")), usage
         raise CaptionError(f"reel script for {day.date} still invalid: {feedback}")
+
+    def _assemble(self, data: dict, day: DayFacts, cap: dict, keys: tuple) -> list[Line]:
+        """hook, [meaning], timing, [rashis], upay, CTA"""
+        kind = "panchang" if cap["kind"] == "panchang" else "occasion"
+        lines = [Line(data[k]["say"], data[k]["show"], "llm") for k in keys]
+        lines[0].highlight = highlight_of(data["hook"]["show"], data.get("cover_highlight", ""))
+        t = timing_line(day, kind)
+        if t:
+            lines.insert(len(keys) - 1, t)                   # just before the upay
+        lines[-1:-1] = rashi_lines(cap)
+        lines.append(Line(self.cta["say"], self.cta["show"], "code"))
+        return lines
 
 
 # ---------------- voice (ElevenLabs) ----------------

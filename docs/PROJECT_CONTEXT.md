@@ -315,3 +315,4 @@ festival prep), "Kal ka din" moved to stories, and the 13 Dec looks and hook cov
 - 2026-12-13 · No prices or offers in organic posts · Instagram flagged the ₹21 offer as possibly misleading
 - 2026-12-13 · Gemini credits topped up; they had run out (402 since at least 6 Dec), so no new backgrounds were made and posts reused old images · part of why the grid looked repetitive
 - 2026-12-13 · Reel text styles mixed: light cream card for Panchang and Kyun, series-colour tint for Rashi, dark for festivals; cover key words highlighted; our cover also set on Facebook reels; week of 14 Dec rebuilt so it starts at once · the navy band made every reel look like night and the grid repeated
+- 2026-12-13 · A morning reel script that is only too long drops its "meaning" line instead of falling back to the carousel · the 17 Dec Masik Durgashtami reel was lost at 209/180 characters after 3 tries
