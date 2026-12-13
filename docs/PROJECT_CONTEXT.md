@@ -151,7 +151,8 @@ CTA instead.
   (**~₹1.4 per follower**; judge on follows, not profile visits: most followed from the reel itself),
   41% 3-second plays, 242 reactions, 37 shares. Placements: Reels 3,097, Feed 703, Stories 7.
   Delivery went to men 25–44 (~¾ male) in Rajasthan, MP, UP, Bihar. The reel reached 16.6K in all,
-  so the boost seeded organic spread. Use these as the baseline for the next boost (try an
+  so the boost seeded organic spread. **13 Dec: ~2,100 followers** after boosting a few more reels
+  (planned in the claude.ai UpaySutra project; per-boost numbers not recorded here yet). Use these as the baseline for the next boost (try an
   evergreen evening reel; try Rajasthan/MP/UP only). Don't edit a boost while it runs.
 - **Evening reels, from 7 Dec 2026.** Compare their reach and non-follower share with the morning
   reels after ~3 weeks; drop or swap the weaker series.
