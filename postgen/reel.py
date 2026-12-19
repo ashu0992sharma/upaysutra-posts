@@ -51,6 +51,7 @@ class Line:
     source: str       # "llm" | "code"
     rashi: Optional[dict] = None   # rashifal slide this line reads out (Panchang days)
     highlight: str = ""            # hook only: 1–2 words of `show` drawn in the accent colour on the cover
+    cover_rashis: Optional[list] = None   # Panchang hook only: the day's rashis drawn big on the cover
 
 
 def timing_line(day: DayFacts, kind: str) -> Optional[Line]:
@@ -77,6 +78,24 @@ def rashi_lines(cap: dict) -> list[Line]:
     """Panchang days: one line per rashi, read from the carousel's checked rashifal slides."""
     return [Line(f"{sl['name_hi']} राशि — {sl['band_hi']}। {sl['text_hi']}", sl["text_hi"], "code", sl)
             for sl in cap.get("rashifal_slides") or []]
+
+
+def rashi_cover(cap: dict) -> Optional[Line]:
+    """Panchang days: the hook names the day's 3 rashis, in Hindi and English, big on the cover.
+    Covers that named the viewer (मेष 1,249; साढ़ेसाती 1,525) beat riddles like "लक्ष्मी जी कमल पर क्यों?"
+    (46 views, 18 Dec 2026), whose reel then ran 45 s of rashifal instead of the answer."""
+    from postgen.rashifal import RASHI_EN, RASHI_HI, RASHI_SYMBOL
+    slides = cap.get("rashifal_slides") or []
+    if not slides:
+        return None
+    rs = []
+    for sl in slides:
+        i = RASHI_HI.index(sl["name_hi"])
+        rs.append({"hi": RASHI_HI[i], "en": RASHI_EN[i], "symbol": RASHI_SYMBOL[i]})
+    hi = [r["hi"] for r in rs]
+    said = ", ".join(hi[:-1]) + " और " + hi[-1] if len(hi) > 1 else hi[0]
+    return Line(f"{said} राशि वालों, आज आपका दिन कैसा रहेगा? सुनिए।", "आज आपका दिन कैसा रहेगा?", "code",
+                highlight="आपका", cover_rashis=rs)
 
 
 # ---------------- script (LLM) ----------------
@@ -213,11 +232,15 @@ class ReelWriter:
             for phrase in self.cfg.get("overused", []):
                 if phrase in s[k]["say"]:
                     probs.append(f"{k}: '{phrase}' is overused in past reels; say it differently")
-        if cap.get("kind") == "panchang" and (why := label_cover(s["hook"]["show"], day.weekday)):
+        if cap.get("kind") != "panchang" and "क्यों" in s["hook"]["show"]:
+            probs.append("hook show asks 'क्यों?': only Kyun? reels may promise a 'why'; this reel is about the day, "
+                         "so start with the observance's name and why it matters to the viewer")
+        rashi_day = cap.get("kind") == "panchang" and cap.get("rashifal_slides")   # code writes that hook
+        if cap.get("kind") == "panchang" and not rashi_day and (why := label_cover(s["hook"]["show"], day.weekday)):
             probs.append(f"hook show '{s['hook']['show']}' {why}; it is the cover, so ask the viewer something "
                          "or name the one useful thing they'll get")
         hook_open = _opening(s["hook"]["say"])
-        if any(_opening(r) == hook_open for r in self.recent):
+        if not rashi_day and any(_opening(r) == hook_open for r in self.recent):
             probs.append(f"hook starts like a recent reel ('{hook_open}…'); open differently")
         total = sum(len(s[k]["say"]) for k in ("hook", "meaning", "upay"))
         budget = self.cfg["max_script_chars"] - 140          # room for the timing + closing lines
@@ -244,7 +267,13 @@ class ReelWriter:
         raise CaptionError(f"reel script for {day.date} still invalid: {feedback}")
 
     def _assemble(self, data: dict, day: DayFacts, cap: dict, keys: tuple) -> list[Line]:
-        """hook, [meaning], timing, [rashis], upay, CTA"""
+        """Festival days: hook, [meaning], timing, upay, CTA.
+        Panchang days: rashi hook, 3 rashis, upay, CTA (~30 s; the cover promises the rashifal, so
+        it comes straight after; meaning and timing stay in the caption and story)."""
+        cover = rashi_cover(cap) if cap["kind"] == "panchang" else None
+        if cover:
+            return [cover, *rashi_lines(cap), Line(data["upay"]["say"], data["upay"]["show"], "llm"),
+                    Line(self.cta["say"], self.cta["show"], "code")]
         kind = "panchang" if cap["kind"] == "panchang" else "occasion"
         lines = [Line(data[k]["say"], data[k]["show"], "llm") for k in keys]
         lines[0].highlight = highlight_of(data["hook"]["show"], data.get("cover_highlight", ""))

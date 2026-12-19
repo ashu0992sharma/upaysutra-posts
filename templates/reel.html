@@ -53,6 +53,13 @@
 .t-light .sign, .t-light .glyph { color: #B5461B; text-shadow: none; }
 .t-light .handle { color: #8E2436; }
 .card { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+/* Panchang cover: the day's 3 rashis, Hindi big with the English name under it. */
+.rashis { display: flex; gap: 26px; justify-content: center; }
+.rashis .r { display: flex; flex-direction: column; align-items: center; min-width: 220px; }
+.rashis .rs { font-family: "Symbols"; font-size: 76px; line-height: 1; color: #B5461B; margin-bottom: 30px; }
+.rashis .rh { font-family: "Baloo 2"; font-weight: 800; font-size: 88px; line-height: 1.05; color: #7A1F12; }
+.rashis .re { font-size: 40px; font-weight: 700; letter-spacing: .5px; color: #8E2436; }
+.has-rashis .text { font-size: 74px; }
 /* Cover highlight: the 1–2 words the eye should land on first. */
 .hl { -webkit-text-fill-color: #FFFFFF; color: #FFFFFF; }
 .t-light .hl { -webkit-text-fill-color: #D2541A; color: #D2541A; }
@@ -70,7 +77,8 @@ html:has(.layer-chrome), html:has(.layer-text), .layer-chrome, .layer-text { bac
     {% if date_chip %}<div class="chip">{{ date_chip }}</div>{% endif %}
   </div>
   {% if badge %}<div class="badge"><span>{{ badge }}</span></div>{% endif %}
-  <div class="mid"><div class="card">
+  <div class="mid"><div class="card{{ ' has-rashis' if cover_rashis else '' }}">
+    {% if cover_rashis %}<div class="rashis">{% for r in cover_rashis %}<div class="r"><div class="rs">{{ r.symbol }}&#xFE0E;</div><div class="rh">{{ r.hi }}</div><div class="re">{{ r.en }}</div></div>{% endfor %}</div>{% endif %}
     {% if glyph %}<div class="glyph">{{ glyph }}&#xFE0E;</div>{% endif %}
     {% if kicker %}<div class="kicker">✦ {{ kicker }} ✦</div>{% endif %}
     {% if rashi %}

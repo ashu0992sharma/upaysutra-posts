@@ -11,7 +11,7 @@ here (Cowork can edit this file directly), or paste it into Claude Code.
 The claude.ai UpaySutra project can also edit this file through the Claude desktop app
 (folder `~/Documents/projects/UpaySutra-social-app`).
 
-Last updated: 2026-12-13
+Last updated: 2026-12-19
 
 ---
 
@@ -109,14 +109,18 @@ CTA instead.
 **Reels**
 - Built from the day's post: one slide per spoken line, with a Hindi voiceover by
   ElevenLabs, voice "Shivank S" (calm male), model Eleven v3.
-- Order: hook → meaning → timing → (Panchang days: 3 rashis) → upay → follow CTA.
-- Ordinary reels run ~15–23 s. Panchang reels with rashis run ~45 s (v3 reads ~20% faster than v2).
+- Order on festival days: hook → meaning → timing → upay → follow CTA (~15–23 s).
+- **Panchang days (from 21 Dec):** the cover names the day's 3 rashis big, in Hindi with the English name
+  under each (Scorpio, Gemini…; many Hindi speakers know their rashi only in English), then
+  "आज आपका दिन कैसा रहेगा?". Order: rashi hook → 3 rashis → upay → CTA (~30 s, was ~45 s). The hook is
+  written by code; meaning and timing stay in the caption and story.
+- Only Kyun? reels may put "क्यों?" on the cover; morning covers that promise a why are rejected.
 - Words the voice mispronounces go in `settings.yaml` → `reels.pronounce`.
 - **Variety (from 6 Dec):** ordinary-day reels take a weekly theme per weekday
   (`occasions.yaml` → `themes_hi`), rotate the hook style, see the last 4 same-weekday reels
   and must not reuse their opening; stock phrases in `reels.overused` are rejected. The spoken
   timing alternates Rahu Kaal / Abhijit. Before this, every Saturday reel opened the same way.
-- **Distinct looks and hook covers (from 13 Dec).** The grid was mostly one golden mandala and
+- **Distinct looks and hook covers (from 13 Dec).** (Panchang covers changed again on 19 Dec, see above.) The grid was mostly one golden mandala and
   label covers ("बुधवार, गणेश जी का दिन": ~170 views) while hook covers on the same background got
   760–1,250. Now:
   - Each series has its own background library and colour mood: ordinary days use a daylight look
@@ -260,7 +264,12 @@ festival prep), "Kal ka din" moved to stories, and the 13 Dec looks and hook cov
 - [ ] **Update the GitHub secret `ANTHROPIC_API_KEY`** (the old key was disabled; on 6 Dec it still
       showed 30 Oct). The 5 Dec build made 0 posts because of it; 7–13 Dec was built locally.
 - [ ] After ~3 weeks of the new looks and covers (early Jan), compare ordinary-day and Kyun reel views
-      with the 13 Dec baseline (label covers ~170, Kyun 144–154, hook covers 760–1,250).
+      with the 13 Dec baseline (label covers ~170, Kyun 144–154, hook covers 760–1,250) and the 14–19 Dec
+      week (Panchang riddle covers 46–1,148, median ~210; Rashi वृषभ 155 vs मेष 1,249 during the boost).
+- [ ] Check in the IG app (Settings → Account status) whether the 18 Dec 6 AM reel (46 views) was marked
+      not eligible for recommendations.
+- [ ] Add the Insights permission to the Meta token so reels can be judged on watch time and
+      non-follower reach, not view counts from screenshots.
 - [ ] Review the 16 "Kyun?" points and 12 rashi traits in `config/evening_reels.yaml`.
 - [ ] **Content mix v2** (see Business context and marketing strategy): add share/tag CTAs, then
       the weekly Insights scorecard in the Saturday email, then the new formats (Rashi Jodi carousel,
@@ -316,3 +325,4 @@ festival prep), "Kal ka din" moved to stories, and the 13 Dec looks and hook cov
 - 2026-12-13 · Gemini credits topped up; they had run out (402 since at least 6 Dec), so no new backgrounds were made and posts reused old images · part of why the grid looked repetitive
 - 2026-12-13 · Reel text styles mixed: light cream card for Panchang and Kyun, series-colour tint for Rashi, dark for festivals; cover key words highlighted; our cover also set on Facebook reels; week of 14 Dec rebuilt so it starts at once · the navy band made every reel look like night and the grid repeated
 - 2026-12-13 · A morning reel script that is only too long drops its "meaning" line instead of falling back to the carousel · the 17 Dec Masik Durgashtami reel was lost at 209/180 characters after 3 tries
+- 2026-12-19 · Panchang reel covers name the 3 rashis in Hindi + English and go straight to them (no meaning or timing; ~30 s); "क्यों?" covers only on Kyun? reels · 14–19 Dec riddle covers got 46–1,148 (median ~210) once the boost ended; covers naming the viewer did best (मेष 1,249, साढ़ेसाती 1,525); the 46-view "लक्ष्मी जी कमल पर क्यों?" promised an answer the reel didn't give

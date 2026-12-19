@@ -17,6 +17,8 @@ from postgen.config import STATE_DIR
 RASHI_ROMAN = ["Mesh", "Vrishabh", "Mithun", "Kark", "Singh", "Kanya",
                "Tula", "Vrishchik", "Dhanu", "Makar", "Kumbh", "Meen"]
 RASHI_HI = ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"]
+RASHI_EN = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+            "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]   # many viewers know only these
 RASHI_SYMBOL = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"]
 GRAHA_ROMAN = {"Sun": "Surya", "Moon": "Chandra", "Mars": "Mangal", "Mercury": "Budh", "Jupiter": "Guru",
                "Venus": "Shukra", "Saturn": "Shani", "Rahu": "Rahu", "Ketu": "Ketu"}

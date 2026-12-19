@@ -87,7 +87,7 @@ REEL_LAYERS = ("bg", "chrome", "text")
 def reel_frame_html(day: DayFacts, background: Path, text: str, kicker: str = "",
                     hook: bool = False, cta: bool = False, rashi: dict = None, dated: bool = True,
                     badge: str = "", series: str = "", glyph: str = "", layer: str = "full",
-                    theme: str = "dark", highlight: str = "") -> str:
+                    theme: str = "dark", highlight: str = "", cover_rashis: list = None) -> str:
     """One reel slide (1080x1920): a single spoken line, large, in the safe middle band.
     With `rashi` (a rashifal slide dict) it shows the rashi's symbol, name and band above the line.
     `badge` (hook slide only) names the series in its colour; it's what the grid cover shows.
@@ -95,7 +95,7 @@ def reel_frame_html(day: DayFacts, background: Path, text: str, kicker: str = ""
     return _env.get_template("reel.html").render(
         fonts=FONTS.as_uri(), background=background.as_uri(), date_chip=date_chip(day.date, day.weekday) if dated else "",
         text=text, kicker=kicker, hook=hook, cta=cta, rashi=rashi, badge=badge, series=series, glyph=glyph,
-        layer=layer, theme=theme, highlight=highlight)
+        layer=layer, theme=theme, highlight=highlight, cover_rashis=cover_rashis)
 
 
 def cta_html(day: DayFacts, background: Path, page: str) -> str:

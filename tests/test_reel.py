@@ -103,3 +103,33 @@ def test_too_long_script_drops_the_meaning_line_instead_of_losing_the_reel():
     assert len(calls) == 3                                   # it still asked the model to shorten first
     assert [ln.say for ln in lines[:2]] == ["आज रमा एकादशी है।", "तुलसी के पास दीपक जलाएँ।"]
     assert all("माना जाता है" not in ln.say for ln in lines)
+
+
+def _rashi_slides():
+    return [{"rashi": r, "symbol": "", "name_hi": hi, "band": "good", "band_hi": "शुभ", "text_hi": f"{hi} का दिन अच्छा।"}
+            for r, hi in (("Kark", "कर्क"), ("Kanya", "कन्या"), ("Meen", "मीन"))]
+
+
+def test_panchang_reel_opens_on_the_rashis_and_goes_straight_to_them():
+    from datetime import date
+    from types import SimpleNamespace
+    day = SimpleNamespace(date=date(2026, 12, 21), weekday="Monday", tithis=[], festivals=[], timings=[])
+    lines = ReelWriter(_Base())._assemble(_script(), day, {"kind": "panchang", "rashifal_slides": _rashi_slides()},
+                                          ("hook", "meaning", "upay"))
+    hook = lines[0]
+    assert [r["hi"] for r in hook.cover_rashis] == ["कर्क", "कन्या", "मीन"]
+    assert [r["en"] for r in hook.cover_rashis] == ["Cancer", "Virgo", "Pisces"]   # names people know in English
+    assert hook.say.startswith("कर्क, कन्या और मीन राशि वालों") and hook.source == "code"
+    assert [ln.rashi["name_hi"] for ln in lines[1:4]] == ["कर्क", "कन्या", "मीन"]   # the promise comes first
+    assert lines[4].say == "तुलसी के पास दीपक जलाएँ।" and len(lines) == 6        # no meaning, no timing
+
+
+def test_only_kyun_reels_may_promise_a_why_on_the_cover():
+    w = ReelWriter(_Base())
+    why = _script(hook={"say": "लक्ष्मी जी कमल पर क्यों बैठती हैं?", "show": "लक्ष्मी जी कमल पर क्यों?"})
+    assert any("क्यों" in p for p in w.problems(why, _Day(), {"kind": "occasion"}))
+    day = _Day()
+    day.weekday = "Friday"
+    label = _script(hook={"say": "आज लक्ष्मी जी का दिन है।", "show": "शुक्रवार, लक्ष्मी जी का दिन"})
+    # On rashi days code writes the hook, so the model's unused hook can't sink the reel.
+    assert w.problems(label, day, {"kind": "panchang", "rashifal_slides": _rashi_slides()}) == []

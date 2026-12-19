@@ -309,7 +309,8 @@ def _render_reel(day, bg: Path, lines, out: Path, cfg: dict, kicker: str, rashi_
             kw = dict(kicker=k, hook=first, cta=last, rashi=ln.rashi, dated=dated, series=series,
                       theme=(cfg.get("themes") or {}).get(series, "dark"),
                       badge=badge if first else "", glyph=glyph if first else "",
-                      highlight=ln.highlight if first else "")
+                      highlight=ln.highlight if first else "",
+                      cover_rashis=getattr(ln, "cover_rashis", None) if first else None)
             for layer in render.REEL_LAYERS:
                 jobs.append((render.reel_frame_html(day, bg, ln.show, layer=layer, **kw),
                              tmp / f"f{i}_{layer}.png", render.STORY, layer != "bg"))
@@ -333,8 +334,7 @@ def morning_badge(cap: dict) -> tuple[str, str]:
     """(badge, series) for the 6 AM reel cover. Panchang days list the day's rashis: a viewer
     sees their own rashi on the grid (the owner's 'साढ़ेसाती मेष · मीन · कुंभ' reel got 1,525)."""
     if cap["kind"] == "panchang":
-        rashis = [sl["name_hi"] for sl in cap.get("rashifal_slides") or []]
-        return " · ".join(["आज का राशिफल", *rashis]), "panchang"
+        return "आज का राशिफल", "panchang"        # the rashis themselves are drawn big on the cover
     return "आज का उपाय", "festival"
 
 
